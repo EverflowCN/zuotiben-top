@@ -21,19 +21,18 @@ function display(data){
 async function run(op,args){if(op!=='read')clearCode();
  msg.textContent='正在处理…';
  try{
- if(op==='read'){const invite=args.invite?.trim();token=args.access_token||(otp?(await api('/auth/v1/verify',{email:args.email.trim(),token:args.code.trim(),type:'email'})).access_token:(await api('/auth/v1/token?grant_type=password',{email:args.email.trim(),password:args.password})).access_token);$('login').reset();args=invite?{code:invite}:{}}
- const data=await api('/rest/v1/rpc/ztb_manage',{op,args},token);
+  const data=await api('/rest/v1/rpc/ztb_manage',{op,args},token);
  display(data);$('accounts').reset();msg.textContent=op==='read'?'':op==='issue'?'已生成，请复制后单独发送给受邀人。':'已保存。';
  if(data.issued){$('fresh').hidden=false;$('recipient').textContent=args.email;$('newcode').value=data.issued;$('copy').textContent='复制邀请说明'}
  }catch(e){
- if(op==='read'){token='';$('login').reset()}
+ if(op==='read'){sessionStorage.removeItem('ztb-access');location.replace('/account/?manage=1');return}
  msg.textContent=op==='read'?'登录失败，请检查邮箱、密码、验证码或管理员邀请码。':op==='issue'?'生成失败，请检查邮箱是否已授权。':op==='grant'?'授权失败，请确认邮箱已验证且账号有效。':'操作失败，请刷新并重新登录。';
  }
 }
-for(const [id,op] of [['login','read'],['styleForm','style'],['accounts','grant']]){
+for(const [id,op] of [['styleForm','style'],['accounts','grant']]){
  $(id).onsubmit=async e=>{e.preventDefault();const btn=e.submitter;if(btn)btn.disabled=true;await run(op,Object.fromEntries(new FormData($(id))));if(btn)btn.disabled=false}
 }
-$('exit').onclick=async()=>{try{await api('/auth/v1/logout?scope=local',{},token)}finally{token='';location.reload()}};
+$('exit').onclick=async()=>{try{await api('/auth/v1/logout?scope=local',{},token)}finally{token='';sessionStorage.removeItem('ztb-access');location.replace('/account/?manage=1')}};
 
 let records=[],filter='',num=1,selected=null,busy=false;
 const labels={live:'已上架',draft:'草稿',offline:'已下架'},fields=$('editor').elements;
@@ -99,26 +98,6 @@ $('add').onclick=()=>edit(null);$('cancel').onclick=()=>$('drawer').close();$('r
 for(const k of ['category','cohort','query'])$(k).oninput=()=>{num=1;render()};
 $('next').onclick=()=>{num++;render()};$('prev').onclick=()=>{num--;render()};
 
-let otp=false;
-$('switch').onclick=()=>{
- otp=!otp;$('code').hidden=$('send').hidden=!otp;$('pw').hidden=otp;
- $('login').elements.namedItem('password').required=!otp;$('login').elements.namedItem('code').required=otp;
- $('switch').textContent=otp?'改用密码登录':'改用邮箱验证码';msg.textContent=''
-};
-$('send').onclick=async()=>{
- const email=$('login').elements.namedItem('email');if(!email.reportValidity())return;
- $('send').disabled=true;
- try{await api('/auth/v1/otp',{email:email.value.trim(),create_user:false});msg.textContent='请查收邮箱验证码。'}
- catch{msg.textContent='请先确认邀请邮件，稍后再试。'}
- finally{setTimeout(()=>$('send').disabled=false,60000)}
-};
-const hash=new URLSearchParams(location.hash.slice(1));
-if(hash.has('access_token')||hash.has('error')){
- history.replaceState(null,'',location.pathname);
- if(hash.get('access_token'))run('read',{access_token:hash.get('access_token')});
- else msg.textContent='链接已失效，请尝试邮箱验证码登录。';
-}
-
 function clearCode(){$('fresh').hidden=true;$('newcode').value='';$('recipient').textContent=''}
 $('accounts').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('issue').click()}};
 $('issue').onclick=async()=>{
@@ -130,3 +109,7 @@ $('issue').onclick=async()=>{
 $('copy').onclick=async()=>{try{
  await navigator.clipboard.writeText('做题本管理员邀请 · '+$('recipient').textContent+'\n请使用该邮箱的已验证 Evera 账号登录 https://zuotiben.top/manage/ ，展开「使用管理员邀请码」，输入 '+$('newcode').value+' 。14 天内有效，仅限本人首次使用。');$('copy').textContent='已复制'
  }catch{$('newcode').select();$('copy').textContent='请手动复制邀请码'}};
+
+token=sessionStorage.getItem('ztb-access');
+if(!token||location.hash.includes('access_token=')||location.hash.includes('error='))location.replace('/account/?manage=1'+location.hash);
+else run('read',{});
