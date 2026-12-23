@@ -18,3 +18,5 @@ html.dark #root .resource-card:hover{border-color:var(--accent,#3979b9)}
 
 :root{--accent:#3979b9}.efbar nav a[aria-current]{color:var(--accent)}
 #inviteBox .password-fallback{margin:0;padding:0;border:0}
+
+.efbrand .theme-logo{flex:none}@media(max-width:620px){.efbrand .theme-logo{width:32px;height:32px}}
