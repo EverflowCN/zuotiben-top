@@ -74,3 +74,6 @@ dialog::backdrop{background:#13141b52;backdrop-filter:blur(3px)}body:has(dialog[
 .row>input[type=checkbox]{flex:none;width:18px;height:18px;margin:0;cursor:pointer}
 .row:has(>input:checked){background:color-mix(in srgb,var(--tint) 45%,var(--paper))}
 @media(max-width:680px){.bulk-bar span{flex-basis:100%}.bulk-bar button{flex:1 1 auto}.bar .choice-group{flex-basis:100%}.choice-group button{overflow-wrap:anywhere}.pair:has(.choice-group){align-items:flex-start;flex-wrap:wrap}.pair:has(.choice-group) label{flex-basis:100%}}
+
+.theme-logo{flex:none}.style-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.choice-group button[data-swatch]{display:inline-flex;align-items:center;gap:7px}.choice-group button[data-swatch]:before{content:"";width:14px;height:14px;border-radius:50%;background:var(--swatch)}[data-swatch=ink]{--swatch:#3979b9}[data-swatch=blue]{--swatch:#2554ae}[data-swatch=jade]{--swatch:#176554}[data-swatch=plum]{--swatch:#704887}
+@media(max-width:430px){.brand .theme-logo{width:26px;height:26px}.style-actions button{flex:1}}
