@@ -36,8 +36,7 @@ async function signed(t){
  if(!user.email_confirmed_at)throw Error('请先完成邮箱验证。');
  token=t;sessionStorage.setItem(key,t);email=user.email;d('user-email').textContent=email;d('user-role').textContent='普通账号';
  document.querySelectorAll('input[type=password],.otp-boxes input').forEach(x=>x.value='');
- view('auth-signed');
- if(admin)await permission();else await permission().catch(()=>{})
+ if(admin){try{await permission()}catch(e){view('auth-signed');throw e}}else{view('auth-signed');await permission().catch(()=>{})}
 }
 bind('#redeem',permission);
 bind('login-password',async()=>{
@@ -85,9 +84,10 @@ bind('account-password-save',async()=>{const password=checkPass('account-new');
 bind('#logout',async()=>{sessionStorage.removeItem(key);try{await auth('logout?scope=local',{},token)}finally{location.reload()}});
 const hash=new URLSearchParams(location.hash.slice(1));
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
-view('auth-guest');
+addEventListener('pagehide',()=>{document.querySelector('main').hidden=true});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 if(hash.get('type')==='recovery'&&hash.has('access_token')){
  recovery=hash.get('access_token');view('password-recovery');d('recovery-code-stage').hidden=true;d('recovery-password-stage').hidden=false
 }else if(hash.has('access_token')||token){
- try{await signed(hash.get('access_token')||token)}catch(e){if(!email)sessionStorage.removeItem(key);notice(e.message)}
-}else if(hash.has('error'))notice('验证链接已失效，请重新获取验证码。');
+ notice('正在核对登录状态…');try{await signed(hash.get('access_token')||token)}catch(e){if(!email){sessionStorage.removeItem(key);view('auth-guest')}notice(e.message)}
+}else{view('auth-guest');if(hash.has('error'))notice('验证链接已失效，请重新获取验证码。')}
