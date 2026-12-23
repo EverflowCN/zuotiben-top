@@ -82,7 +82,7 @@ function render(){
  for(const r of found){
  const card=el(list,'article','');el(card,'small',[r.pinned?'置顶':'',r.year,r.category,r.type].filter(Boolean).join(' · '));el(card,'strong',r.name);
  if(r.jieshao)el(card,'small',r.jieshao);
- if(r.url){const link=el(card,'a','打开资料 ↗');link.href=r.url;link.target='_blank';link.rel='noopener noreferrer'}
+ if(r.url){let name='资料链接';try{const h=new URL(r.url).hostname.toLowerCase();if(h==='pan.baidu.com')name='百度网盘';else if(h==='pan.quark.cn')name='夸克网盘';else if(h==='www.alipan.com'||h==='www.aliyundrive.com')name='阿里云盘';else if(h==='cloud.189.cn')name='天翼云盘';else if(h==='pan.xunlei.com')name='迅雷网盘';else if(h==='pan.uc.cn')name='UC网盘'}catch{}const link=el(card,'a','打开'+name+' ↗');link.href=r.url;link.target='_blank';link.rel='noopener noreferrer';const copy=el(card,'button','复制'+name);copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(r.url);copy.textContent='已复制';setTimeout(()=>copy.textContent='复制'+name,1500)}catch{const field=el(card,'input','');field.value=r.url;field.readOnly=true;field.select();copy.textContent='请长按复制链接'}}}
 
  }
 }
