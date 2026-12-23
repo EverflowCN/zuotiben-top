@@ -3,7 +3,7 @@ const $=s=>document.getElementById(s),msg=$('msg');
 const shell=$('workspace'),gate=$('login'),key='ztb-access';
 const token=sessionStorage.getItem(key);
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
-let leaving=false,working=false,current='',noticeTimer;
+let leaving=false,working=false,current='',noticeTimer,savedStyle=null;
 function message(text='',error=false){
  clearTimeout(noticeTimer);msg.toggleAttribute('data-error',error);msg.textContent=text;
  if(text&&!error)noticeTimer=setTimeout(()=>msg.textContent='',3500);
@@ -27,7 +27,7 @@ function display(data){
  if(leaving)return;
  $('role').hidden=!data.owner;
  if(shell.hidden){gate.hidden=true;shell.hidden=false;page('books');sync()}
-  paint(data.style);
+ savedStyle={...data.style};paint(savedStyle);
  for(const [k,v] of Object.entries(data.style))$('styleForm').elements.namedItem(k).value=v;
  refreshAllChoices();
  $('pending').replaceChildren();
@@ -91,6 +91,7 @@ const checked=new Set();let visibleMatches=[];
 const labels={live:'已上架',draft:'草稿',offline:'已下架'},fields=$('editor').elements;
 function page(id){
  if((working&&current)||current===id)return;
+ if(current==='styleForm'&&savedStyle){paint(savedStyle);for(const [k,v] of Object.entries(savedStyle))$('styleForm').elements.namedItem(k).value=v;refreshAllChoices()}
  current=id;clearCode();resetDirect();if(id==='accounts')method(true);
  for(const b of document.querySelectorAll('nav button')){const on=b.dataset.page===id;$(b.dataset.page).hidden=!on;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}
  message()
@@ -146,7 +147,7 @@ function options(){
  $(id).replaceChildren();
  for(const s of new Set(records.map(r=>r[k]).filter(Boolean))){$(id).append(new Option(s,s));if(id==='cats')cat.append(new Option(s,s))}
  }
- cat.value=value;refreshChoices(cat)
+ cat.value=[...cat.options].some(o=>o.value===value)?value:'';refreshAllChoices()
 }
 async function sync(args){
  if(busy||leaving)return;busy=true;updateBulk();$('submit').disabled=true;$('cancel').disabled=true;$('rows').inert=true;$('refresh').disabled=true;$('add').disabled=true;$('books').setAttribute('aria-busy','true');
@@ -189,8 +190,10 @@ async function bulkState(state){
  }catch(e){failed=true;if(expired(e))return;try{records=await api('/rest/v1/rpc/ztb_books',{op:'list',args:{}},token)}catch{}}
  finally{busy=false;$('rows').inert=false;$('refresh').disabled=false;$('add').disabled=false;if(!leaving){options();render();message(failed?'已确认 '+done+' / '+ids.length+' 份，操作中断，请刷新核对后重试。':'已处理 '+done+' 份题本。',failed)}}
 }
+$('styleForm').addEventListener('change',()=>paint(Object.fromEntries(new FormData($('styleForm')))));
+$('resetStyle').onclick=()=>{if(!savedStyle||working)return;for(const [k,v] of Object.entries(savedStyle))$('styleForm').elements.namedItem(k).value=v;refreshAllChoices();paint(savedStyle)};
 const choiceGroups=new Map();
-function refreshChoices(select){const group=choiceGroups.get(select);if(!group)return;group.replaceChildren();for(const opt of select.options){const b=button(group,opt.textContent,()=>{select.value=opt.value;refreshChoices(select);select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}))});b.type='button';b.disabled=opt.disabled;b.setAttribute('aria-pressed',String(select.value===opt.value))}}
+function refreshChoices(select){const group=choiceGroups.get(select);if(!group)return;group.replaceChildren();for(const opt of select.options){const b=button(group,opt.textContent,()=>{select.value=opt.value;refreshChoices(select);select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}))});b.type='button';if(select.name==='theme'){b.dataset.swatch=opt.value}b.disabled=opt.disabled;b.setAttribute('aria-pressed',String(select.value===opt.value))}}
 function refreshAllChoices(){for(const select of choiceGroups.keys())refreshChoices(select)}
 for(const select of document.querySelectorAll('select')){const group=document.createElement('div');group.className='choice-group';group.setAttribute('role','group');group.setAttribute('aria-label',select.getAttribute('aria-label')||select.closest('label')?.firstChild?.textContent?.trim()||select.name);select.after(group);select.hidden=true;choiceGroups.set(select,group);refreshChoices(select)}
 
