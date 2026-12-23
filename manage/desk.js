@@ -149,7 +149,7 @@ function options(){
  cat.value=value;refreshChoices(cat)
 }
 async function sync(args){
- if(busy||leaving)return;busy=true;$('submit').disabled=true;$('cancel').disabled=true;$('rows').inert=true;$('refresh').disabled=true;$('add').disabled=true;$('books').setAttribute('aria-busy','true');
+ if(busy||leaving)return;busy=true;updateBulk();$('submit').disabled=true;$('cancel').disabled=true;$('rows').inert=true;$('refresh').disabled=true;$('add').disabled=true;$('books').setAttribute('aria-busy','true');
  const where=$('drawer').open?$('error'):msg;where.textContent='';
  try{
  records=await api('/rest/v1/rpc/ztb_books',{op:args?'save':'list',args:args||{}},token);
@@ -157,7 +157,7 @@ async function sync(args){
  if(args&&$('drawer').open){$('drawer').close();if(!selected){filter='';num=1;for(const k of ['category','cohort','query'])$(k).value=''}}
  options();render();if(current==='books'&&args)message('已保存，刷新资料库即可查看。')
  }catch(e){if(expired(e))return;if(where===msg){clearTimeout(noticeTimer);msg.toggleAttribute('data-error',true);if(!records.length)$('rows').replaceChildren()}where.textContent=e.message==='409'?'这条题本已被修改，请关闭并刷新列表后重新编辑。':e.message==='400'?'请检查名称、分类和 HTTPS 地址。':'未能完成操作，请检查网络或重新登录。'}
- finally{busy=false;$('submit').disabled=false;$('cancel').disabled=false;$('rows').inert=false;$('refresh').disabled=false;$('add').disabled=false;$('books').removeAttribute('aria-busy')}
+ finally{busy=false;$('submit').disabled=false;$('cancel').disabled=false;$('rows').inert=false;$('refresh').disabled=false;$('add').disabled=false;$('books').removeAttribute('aria-busy');updateBulk()}
 }
 function edit(b){
  if(busy)return;selected=b;$('editor').reset();$('error').textContent='';$('editTitle').textContent=b?'编辑题本':'新增题本';
