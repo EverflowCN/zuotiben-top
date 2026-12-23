@@ -9,7 +9,7 @@ export async function api(path,body,token){
 }
 export function paint(s){
  const root=document.documentElement;
- root.style.setProperty('--accent',({ink:'#172235',blue:'#2554ae',jade:'#176554',plum:'#704887'})[s.theme]);
+ root.style.setProperty('--accent',({ink:'#3979b9',blue:'#2554ae',jade:'#176554',plum:'#704887'})[s.theme]||'#3979b9');
  root.style.setProperty('--cols',String(s.cols));root.dataset.density=s.density;
 }
 if(!document.querySelector('#login'))api('/rest/v1/rpc/ztb_style',{}).then(paint).catch(()=>{});
