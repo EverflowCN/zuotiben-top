@@ -3,14 +3,14 @@ document.body.append(host);
 const root=host.attachShadow({mode:'open'});
 const icon=path=>'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
 root.innerHTML=`<style>
-:host{font:14px/1.5 system-ui,sans-serif;color:#172235;--gap:max(16px,env(safe-area-inset-bottom));--ink:var(--accent,#172235)}
+:host{font:14px/1.5 system-ui,sans-serif;color:#172235;--gap:max(16px,env(safe-area-inset-bottom));--ink:var(--accent,#3979b9)}
 *{box-sizing:border-box} [hidden]{display:none!important}
 button,input,a{font:inherit;color:inherit}button,a{cursor:pointer;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:12px;min-height:38px;padding:0 10px;gap:6px}
 button:hover,a:hover{background:#eef2f7}button:focus-visible,a:focus-visible{outline:2px solid #4177cf}
 #open,dialog{position:fixed;right:16px;bottom:var(--gap);border:1px solid #e1e6ed;box-shadow:0 12px 44px #10204420,0 2px 6px #10204410;z-index:1000}
 #open{border-radius:30px;padding:0 17px;height:48px;border:0;color:white;background:var(--ink);font-weight:600}
 dialog{inset:auto 16px var(--gap) auto;padding:0;margin:0;color:inherit;width:min(432px,calc(100vw - 32px));height:min(635px,80vh);height:min(635px,80dvh);max-width:none;max-height:none;border-radius:22px;overflow:hidden}
-dialog[open],#search{display:flex;flex-direction:column}
+dialog[open],#search{display:flex;flex-direction:column}dialog{background:var(--paper,#fff)}nav{flex:0 0 auto}iframe{display:block;flex:1 1 0;height:0;min-width:0}
 dialog.full{inset:0;width:100%;height:100vh;height:100dvh;border:0;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 nav{display:flex;align-items:center;gap:3px;padding:10px;border-bottom:1px solid #edf0f4}
 nav button[aria-pressed=true]{background:var(--ink);color:white}#pop{margin-left:auto}nav button,nav a{padding:0 9px;white-space:nowrap}
@@ -23,7 +23,7 @@ article{padding:14px 2px;border-top:1px solid #edf0f4;overflow-wrap:anywhere}
 strong{display:block;font-size:15px;margin:4px 0 10px}
 article button,#list>button{background:#edf4ff;color:#245db2;margin:3px 6px 3px 0;font-size:13px}
 article button+button{background:#fff6e7;color:#945e0c}
-@media(max-width:540px){dialog{inset:auto 6px 6px;width:calc(100% - 12px);height:87dvh;padding-bottom:env(safe-area-inset-bottom)}nav{padding:8px 4px}nav button,nav a{padding:0 7px}#open{height:44px;right:12px}}
+@media(max-width:760px){dialog{inset:auto 6px 6px;width:calc(100% - 12px);height:87dvh;padding-bottom:env(safe-area-inset-bottom)}dialog.full{inset:0 auto auto 0;width:100%;height:var(--viewport-height,100dvh);transform:translateY(var(--viewport-top,0px));padding:0;border:0;border-radius:0}nav{padding:4px 8px;gap:2px}nav button,nav a{padding:0 7px;min-height:40px}#open{height:44px;right:12px}dialog.chat #size{display:none}dialog.chat nav{padding-top:4px}}
 </style>
 <button id="open" aria-haspopup="dialog">${icon('M12 3Q12 12 3 12Q12 12 12 21Q12 12 21 12Q12 12 12 3M19 2v5M16.5 4.5h5')}搜题本 · AI</button>
 <dialog aria-label="做题本助手"><nav>
@@ -33,7 +33,10 @@ article button+button{background:#fff6e7;color:#945e0c}
 <section id="search"><input type="search" placeholder="输入书名、老师或科目，如 张宇 36讲" aria-label="搜索两届做题本" autocomplete="off"><div id="status" role="status"></div><div id="list"></div></section>
 <iframe hidden title="Evera AI 聊天" referrerpolicy="no-referrer"></iframe></dialog>`;
 const $=s=>root.querySelector(s), panel=$('dialog'),frame=$('iframe'),input=$('input'),list=$('#list'),status=$('#status');
-let rows=[],loaded=false,chat=false,prior='';
+let rows=[],loaded=false,chat=false,prior='',manualFull=false;
+const mobile=matchMedia('(max-width:760px)');
+function viewport(){const v=window.visualViewport;panel.style.setProperty('--viewport-height',(v?.height||window.innerHeight)+'px');panel.style.setProperty('--viewport-top',(v?.offsetTop||0)+'px')}
+window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);window.addEventListener('resize',viewport);mobile.addEventListener('change',()=>{if(panel.open)size(manualFull||(chat&&mobile.matches))});viewport();
 function size(full){
  panel.classList.toggle('full',full);
  const btn=$('#size');btn.title=full?'退出全屏':'全屏';btn.setAttribute('aria-label',btn.title);
@@ -41,17 +44,18 @@ function size(full){
  document.documentElement.style.overflow=full?'hidden':prior;
 }
 function mode(ai){
- chat=ai;$('#search').hidden=ai;frame.hidden=!ai;
+ chat=ai;panel.classList.toggle('chat',ai);$('#search').hidden=ai;frame.hidden=!ai;
+ if(panel.open)size(manualFull||(ai&&mobile.matches));
  $('#ai').setAttribute('aria-pressed',ai);$('#local').setAttribute('aria-pressed',!ai);
  if(ai&&!frame.hasAttribute('src'))frame.src=$('#pop').href;
  if(!ai)input.focus();
 }
 $('#ai').onclick=()=>mode(true);$('#local').onclick=()=>mode(false);
-$('#size').onclick=()=>size(!panel.classList.contains('full'));
+$('#size').onclick=()=>{manualFull=!panel.classList.contains('full');size(manualFull)};
 $('#close').onclick=()=>panel.close();
-panel.onclose=()=>{size(false);$('#open').hidden=false;$('#open').focus()};
+panel.onclose=()=>{manualFull=false;size(false);$('#open').hidden=false;$('#open').focus()};
 panel.onkeydown=e=>{if(e.key==='Escape')panel.close()};
-$('#open').onclick=()=>{prior=document.documentElement.style.overflow;$('#open').hidden=true;panel.show();size(false);mode(chat);if(!loaded)load()};
+$('#open').onclick=()=>{prior=document.documentElement.style.overflow;$('#open').hidden=true;panel.show();manualFull=false;mode(chat);if(!loaded)load()};
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}丨]/gu,'');
 function find(query,rows){
  const tokens=query.normalize('NFKC').toLowerCase().replace(/帮我|请问|查找|搜索|我想要|有没有|找一下|找找|找|的|做题本|资料/g,' ').split(/[\s,，]+/).map(norm).filter(Boolean);
