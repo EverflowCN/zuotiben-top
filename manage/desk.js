@@ -6,8 +6,9 @@ function display(data){
  paint(data.style);
  for(const [k,v] of Object.entries(data.style))$('styleForm').elements.namedItem(k).value=v;
  $('pending').replaceChildren();
- for(const email of data.pending||[]){
- const row=node($('pending'),'div',email+' · 待激活 ');
+ if(!data.invitations?.length)$('pending').textContent='暂无待激活邀请';
+ for(const {email,hint,expires} of data.invitations||[]){
+ const row=node($('pending'),'div',email+' · '+(hint?'尾号 '+hint:'邮件邀请')+' · '+new Date(expires).toLocaleDateString()+(Date.parse(expires)<Date.now()?' 已过期 ':' 到期 '));
  button(row,'取消邀请',()=>{if(confirm('取消邀请 '+email+'？'))run('cancel',{email})}).type='button';
  }
  $('people').replaceChildren();
@@ -17,15 +18,16 @@ function display(data){
  btn.onclick=()=>{if(confirm('撤销 '+acc.email+' 的管理权限？'))run('revoke',{uid:acc.uid})};row.append(btn);$('people').append(row);
  }
 }
-async function run(op,args){
+async function run(op,args){if(op!=='read')clearCode();
  msg.textContent='正在处理…';
  try{
- if(op==='read'){token=args.access_token||(otp?(await api('/auth/v1/verify',{email:args.email.trim(),token:args.code.trim(),type:'email'})).access_token:(await api('/auth/v1/token?grant_type=password',{email:args.email.trim(),password:args.password})).access_token);$('login').reset();args={}}
+ if(op==='read'){const invite=args.invite?.trim();token=args.access_token||(otp?(await api('/auth/v1/verify',{email:args.email.trim(),token:args.code.trim(),type:'email'})).access_token:(await api('/auth/v1/token?grant_type=password',{email:args.email.trim(),password:args.password})).access_token);$('login').reset();args=invite?{code:invite}:{}}
  const data=await api('/rest/v1/rpc/ztb_manage',{op,args},token);
- display(data);$('accounts').reset();msg.textContent=op==='read'?'':'已保存，刷新首页即可查看。';
+ display(data);$('accounts').reset();msg.textContent=op==='read'?'':op==='issue'?'已生成，请复制后单独发送给受邀人。':'已保存。';
+ if(data.issued){$('fresh').hidden=false;$('recipient').textContent=args.email;$('newcode').value=data.issued;$('copy').textContent='复制邀请说明'}
  }catch(e){
  if(op==='read'){token='';$('login').reset()}
- msg.textContent=op==='read'?'登录失败，请检查邮箱、密码或验证码和管理权限。':op==='grant'?'授权失败，请确认邮箱已验证且账号有效。':'操作失败，请刷新并重新登录。';
+ msg.textContent=op==='read'?'登录失败，请检查邮箱、密码、验证码或管理员邀请码。':op==='issue'?'生成失败，请检查邮箱是否已授权。':op==='grant'?'授权失败，请确认邮箱已验证且账号有效。':'操作失败，请刷新并重新登录。';
  }
 }
 for(const [id,op] of [['login','read'],['styleForm','style'],['accounts','grant']]){
@@ -35,7 +37,7 @@ $('exit').onclick=async()=>{try{await api('/auth/v1/logout?scope=local',{},token
 
 let records=[],filter='',num=1,selected=null,busy=false;
 const labels={live:'已上架',draft:'草稿',offline:'已下架'},fields=$('editor').elements;
-function page(id){
+function page(id){clearCode();
  for(const b of document.querySelectorAll('nav button')){const on=b.dataset.page===id;$(b.dataset.page).hidden=!on;b.classList.toggle('active',on)}
  msg.textContent=''
 }
@@ -116,3 +118,15 @@ if(hash.has('access_token')||hash.has('error')){
  if(hash.get('access_token'))run('read',{access_token:hash.get('access_token')});
  else msg.textContent='链接已失效，请尝试邮箱验证码登录。';
 }
+
+function clearCode(){$('fresh').hidden=true;$('newcode').value='';$('recipient').textContent=''}
+$('accounts').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('issue').click()}};
+$('issue').onclick=async()=>{
+ const field=$('accounts').elements.namedItem('email');if(!field.reportValidity())return;
+ const email=field.value.trim().toLowerCase();
+ if(!confirm('为 '+email+' 生成管理员邀请码？这个邮箱的旧邀请将失效。'))return;
+ $('issue').disabled=true;try{await run('issue',{email})}finally{$('issue').disabled=false}
+};
+$('copy').onclick=async()=>{try{
+ await navigator.clipboard.writeText('做题本管理员邀请 · '+$('recipient').textContent+'\n请使用该邮箱的已验证 Evera 账号登录 https://zuotiben.top/manage/ ，展开「使用管理员邀请码」，输入 '+$('newcode').value+' 。14 天内有效，仅限本人首次使用。');$('copy').textContent='已复制'
+ }catch{$('newcode').select();$('copy').textContent='请手动复制邀请码'}};
