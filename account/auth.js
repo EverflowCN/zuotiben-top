@@ -2,7 +2,7 @@ import {base,apikey} from '/assets/connection.js'
 const d=k=>document.querySelector('[data-'+k+']'),id=k=>document.getElementById(k),val=k=>d(k).value;
 const admin=new URLSearchParams(location.search).has('manage'),key='ztb-access',pending={};
 let token=sessionStorage.getItem(key),email='',recovery='',busy=false;
-if(admin){id('heading').textContent='做题本管理';id('intro').textContent='使用已授权的 Evera 账号登录。收到邮件邀请的用户先验证邮箱，无需填写邀请码。'}
+if(admin){id('heading').textContent='做题本管理';id('intro').textContent='站长创建的账号直接输入用户名和密码。邮件邀请请先验证邮箱。'}
 function view(mode){
  for(const k of ['auth-guest','password-recovery','auth-signed'])d(k).hidden=mode!==k;
  id('inviteBox').hidden=!admin||mode==='password-recovery';id('redeem').hidden=mode!=='auth-signed';
@@ -12,11 +12,11 @@ function notice(s){const e=id('notice');e.textContent=s;if(s)e.scrollIntoView({b
 async function request(path,data,bearer,method='POST'){
  const headers={apikey,'Content-Type':'application/json'};if(bearer)headers.Authorization='Bearer '+bearer;
  const r=await fetch(base+path,{method,headers,body:data?JSON.stringify(data):undefined,cache:'no-store'});
- if(!r.ok){const err=await r.json().catch(()=>({}));throw new Error(r.status===429?'请求过于频繁，请稍后再试。':err.error_code==='invalid_credentials'?'邮箱或密码不正确。':err.error_code==='email_not_confirmed'?'请先完成邮箱验证。':path.endsWith('/verify')?'验证码错误或已过期，请重新获取。':path.includes('ztb_manage')?'账号已登录，暂未获得管理权限。请核对受邀邮箱或专属邀请码。':'操作未完成，请核对邮箱、密码或稍后重试。')}
+ if(!r.ok){const err=await r.json().catch(()=>({}));throw new Error(r.status===429?'请求过于频繁，请稍后再试。':err.error_code==='invalid_credentials'?'账号或密码不正确。':err.error_code==='email_not_confirmed'?'请先完成邮箱验证。':path.endsWith('/verify')?'验证码错误或已过期，请重新获取。':path.includes('ztb_manage')?'账号已登录，暂未获得管理权限。请核对受邀邮箱或专属邀请码。':'操作未完成，请核对邮箱、密码或稍后重试。')}
  return r.status===204?{}:r.json()
 }
 const auth=(p,...args)=>request('/auth/v1/'+p,...args);
-function checkEmail(k){const input=d(k+'-email');input.required=true;if(!input.reportValidity())throw Error('请填写有效邮箱。');return input.value.trim().toLowerCase()}
+function checkEmail(k){const input=d(k+'-email');input.required=true;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.value.trim())||!input.reportValidity())throw Error('请填写有效邮箱。');return input.value.trim().toLowerCase()}
 function checkPass(k){let p=val(k+'-password');if(p.length<8)throw Error('密码至少需要 8 位。');if(p!==val(k+'-password-confirm'))throw Error('两次密码输入不一致。');return p}
 function bind(name,fn){
  const btn=name.startsWith('#')?id(name.slice(1)):d(name);
@@ -34,17 +34,22 @@ async function signed(t){
  if(!t)throw Error('请先完成邮箱验证。');
  const user=await auth('user',null,t,'GET');
  if(!user.email_confirmed_at)throw Error('请先完成邮箱验证。');
- token=t;sessionStorage.setItem(key,t);email=user.email;d('user-email').textContent=email;d('user-role').textContent='普通账号';
+ token=t;sessionStorage.setItem(key,t);email=user.email;d('user-email').textContent=email.replace(/@admin\.zuotiben\.invalid$/,'');d('user-role').textContent='普通账号';
  document.querySelectorAll('input[type=password],.otp-boxes input').forEach(x=>x.value='');
  if(admin){try{await permission()}catch(e){view('auth-signed');throw e}}else{view('auth-signed');await permission().catch(()=>{})}
 }
 bind('#redeem',permission);
+function loginAddress(){
+ const name=val('auth-email').trim().toLowerCase();
+ if(/^[a-z0-9][a-z0-9_-]{3,29}$/.test(name))return name+'@admin.zuotiben.invalid';
+ return checkEmail('auth')
+}
 bind('login-password',async()=>{
  if(!val('auth-password'))throw Error('请填写密码。');
- await signed((await auth('token?grant_type=password',{email:checkEmail('auth'),password:val('auth-password')})).access_token)
+ await signed((await auth('token?grant_type=password',{email:loginAddress(),password:val('auth-password')})).access_token)
 });
 d('auth-password').onkeydown=e=>{if(e.key==='Enter')d('login-password').click()};
-bind('forgot-password',()=>{view('password-recovery');d('recovery-email').value=val('auth-email');d('recovery-email').focus()});
+bind('forgot-password',()=>{if(val('auth-email')&&!val('auth-email').includes('@'))throw Error('用户名账号无法通过邮箱重置，请联系站长。');view('password-recovery');d('recovery-email').value=val('auth-email');d('recovery-email').focus()});
 bind('recovery-cancel',()=>{recovery='';d('recovery-code-stage').hidden=false;d('recovery-password-stage').hidden=true;view('auth-guest')});
 function countdown(k){
  const buttons=[d(k+'-resend'),d(k+'-send')];let left=60;

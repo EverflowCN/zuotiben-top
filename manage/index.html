@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>做题本管理 · Everflow</title>
-<link rel="stylesheet" href="desk.css?v=8">
-<body><div id="login" role="status"><span>正在核对管理权限…</span><button hidden id="retry">重试</button></div><div id="workspace" hidden><aside><a class="brand" href="/"><img width="36" height="36" src="/assets/everflow-icon.svg" alt=""><span>Everflow<small>做题本管理</small></span></a><nav aria-label="管理导航"><button data-page="books" class="active"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7l2 2h9v13H3z M3 10h18"/></svg>题本管理</button><button data-page="styleForm"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h5m4 0h7M4 17h9m4 0h3M9 4v6h4V4zM13 14v6h4v-6z"/></svg>主题外观</button><button data-page="accounts" id="role"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6q0 6-8 9-8-3-8-9V6z M9 12l2 2 4-4"/></svg>账号权限</button></nav><div class="bottom"><a href="/">返回资料库 ↗</a><button id="exit">退出登录</button></div></aside>
+<link rel="stylesheet" href="desk.css?v=9">
+<body><div id="login" role="status"><span>正在核对管理权限…</span><button hidden id="retry">重试</button></div><div id="workspace" hidden><aside><a class="brand" href="/"><img width="36" height="36" src="/assets/everflow-icon.svg" alt=""><span>Everflow<small>做题本管理</small></span></a><nav aria-label="管理导航"><button data-page="books" class="active"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7l2 2h9v13H3z M3 10h18"/></svg>题本管理</button><button data-page="styleForm"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h5m4 0h7M4 17h9m4 0h3M9 4v6h4V4zM13 14v6h4v-6z"/></svg>主题外观</button><button data-page="accounts" id="role"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6q0 6-8 9-8-3-8-9V6z M9 12l2 2 4-4"/></svg>账号权限</button></nav><div class="bottom"><a href="/">资料库 ↗</a><a href="/account/">改密码</a><button id="exit">退出登录</button></div></aside>
 <main><div id="msg" role="status"></div>
 
 <section id="books" hidden><header><div><small>资料库</small><h1>题本管理</h1></div><button id="add" class="primary">＋ 新增题本</button></header><div id="stats"></div>
@@ -9,12 +9,21 @@
 <form id="styleForm" hidden><h2>全站外观</h2><label>主题色<select name="theme"><option value="ink">墨黑</option><option value="blue">湖蓝</option><option value="jade">竹青</option><option value="plum">藤紫</option></select></label>
 <label>卡片间距<select name="density"><option value="regular">标准</option><option value="compact">紧凑</option></select></label>
 <label>宽屏每行卡片数<select name="cols"><option>2</option><option>3</option><option>4</option></select></label><button class="primary">保存并应用</button></form>
-<form id="accounts" hidden><h2>账号权限</h2><p>管理员可管理题本与主题。仅站长可以发码和撤销权限。</p>
-<label>受邀邮箱<input type="email" name="email" required placeholder="填写对方的 Evera 账号邮箱"></label>
-<button class="primary" type="button" id="issue">生成专属邀请码</button> <button>直接授权已有账号</button>
-<p>邀请码绑定邮箱，14 天内可用一次。重新发码会替换该邮箱原有邀请。</p>
+<form id="accounts" hidden><h2>账号权限</h2><p>管理员可管理题本与主题。只有站长可新增和撤销管理员。</p>
+<div class="methods"><button type="button" id="byName" aria-pressed="true">免验证建号</button><button type="button" id="byMail" aria-pressed="false">邮箱邀请</button></div>
+<section id="direct">
+<p>使用专属用户名和密码登录，无需邮箱验证码。请单独把登录信息交给本人。</p>
+<label>管理员用户名<input id="handle" autocapitalize="none" autocomplete="off" maxlength="30" placeholder="4–30 位字母、数字、下划线或短横线"></label>
+<label>初始密码<input type="password" id="secret" autocomplete="new-password" maxlength="72" placeholder="至少 12 位"></label>
+<button type="button" id="randomize">重新生成</button> <button type="button" id="reveal">显示密码</button>
+<button type="button" class="primary" id="createAdmin">创建管理员</button>
+</section>
+<section id="created" hidden><h3>管理员已创建</h3><p>离开后不再显示密码，请先保存。建议对方首次登录后修改密码。</p><label>用户名<input id="createdName" readonly></label><label>初始密码<input readonly id="createdPassword" type="password" autocomplete="off"></label><button type="button" class="primary" id="copyLogin">复制登录信息</button> <button type="button" id="showCreated">显示密码</button> <button type="button" id="another">继续建号</button></section>
+<section id="mail" hidden><label>受邀邮箱<input type="email" name="email" required placeholder="填写对方的 Evera 账号邮箱"></label>
+<button class="primary" type="button" id="inviteMail">发送邀请邮件</button> <button type="button" id="issue">生成专属邀请码</button> <button>直接授权已有账号</button>
+<p>新用户可接收邀请邮件。已有 Evera 账号可直接授权，或生成绑定邮箱的单次邀请码，14 天内有效。</p>
 <div hidden id="fresh"><strong>请现在复制，离开后不再显示完整码</strong><p id="recipient"></p><input aria-label="新邀请码" id="newcode" readonly><button type="button" id="copy">复制邀请说明</button></div>
-<h3>待激活</h3><div id="pending"></div><h3>已授权</h3><div id="people"></div></form>
+</section><h3>待激活</h3><div id="pending"></div><h3>已授权</h3><div id="people"></div></form>
 
 </main></div>
 <dialog id="drawer" aria-labelledby="editTitle"><form id="editor"><header><h2 id="editTitle">新增题本</h2><button type="button" id="cancel" aria-label="关闭">×</button></header>
@@ -25,4 +34,4 @@
 <label>资料地址（选填）<input type="url" name="url" placeholder="https://" maxlength="2048" pattern="https://.+"></label>
 <div class="pair"><label><input type="checkbox" name="pinned"> 首页置顶</label><label>置顶优先级<input type="number" name="priority" min="0" max="999" required value="0"></label></div>
 <p>数字越大越靠前，同级按发布时间倒序。草稿和下架题本仅后台可见。</p><div id="error" role="alert"></div><footer><button id="submit" class="primary">保存题本</button></footer></form></dialog>
-<script type="module" src="desk.js?v=8"></script></body></html>
+<script type="module" src="desk.js?v=9"></script></body></html>

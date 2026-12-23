@@ -9,7 +9,7 @@ function message(text='',error=false){
  if(text&&!error)noticeTimer=setTimeout(()=>msg.textContent='',3500);
 }
 function conceal(){
- shell.hidden=true;clearCode();if($('drawer').open)$('drawer').close();
+ shell.hidden=true;clearCode();resetDirect();if($('drawer').open)$('drawer').close();
 }
 function leave(){
  leaving=true;conceal();
@@ -38,8 +38,8 @@ function display(data){
  $('people').replaceChildren();
  for(const acc of data.accounts){
  const row=document.createElement('div'),btn=document.createElement('button');
- row.textContent=acc.email;btn.type='button';btn.textContent='撤销';
- btn.onclick=()=>{if(confirm('撤销 '+acc.email+' 的管理权限？'))run('revoke',{uid:acc.uid})};row.append(btn);$('people').append(row);
+ const label=acc.email.replace(/@admin\.zuotiben\.invalid$/,'');row.textContent=label===acc.email?label:label+' · 用户名登录';btn.type='button';btn.textContent='撤销';
+ btn.onclick=()=>{if(confirm('撤销 '+label+' 的管理权限？'))run('revoke',{uid:acc.uid})};row.append(btn);$('people').append(row);
  }
 }
 async function run(op,args){if(working||leaving)return;
@@ -47,16 +47,29 @@ async function run(op,args){if(working||leaving)return;
  if(op==='read'){$('retry').hidden=true;gate.firstElementChild.textContent='正在核对管理权限…'}
  else{message();$('accounts').inert=true;$('styleForm').inert=true}
  try{
-  const data=await api('/rest/v1/rpc/ztb_manage',{op,args},token);
+  const provision=op==='create'||op==='invite';
+ if(provision){
+  await api('/functions/v1/ztb-admin-accounts',{op,args},token);
+  if(leaving)return;
+  if(op==='create'){
+   resetDirect();$('createdName').value=args.name;$('createdPassword').value=args.password;
+   $('created').hidden=false;$('direct').hidden=true;
+  }else $('accounts').elements.namedItem('email').value='';
+ }
+ const data=await api('/rest/v1/rpc/ztb_manage',provision?{op:'read',args:{}}:{op,args},token);
  if(leaving)return;
  display(data);
- if(op==='grant'||op==='issue')$('accounts').reset();
+ if(op==='grant'||op==='issue')$('accounts').elements.namedItem('email').value='';
  if(origin!==current)return;
- message(op==='issue'?'已生成，请复制后单独发送给受邀人。':'已保存。');
+ message(op==='create'?'已创建并授予管理权限。':op==='invite'?'邀请邮件已提交，请提醒对方验证邮箱。':op==='issue'?'已生成，请复制后单独发送给受邀人。':'已保存。');
  if(data.issued){$('fresh').hidden=false;$('recipient').textContent=args.email;$('newcode').value=data.issued;$('copy').textContent='复制邀请说明'}
  }catch(e){
  if(expired(e))return;
  if(op==='read'){gate.firstElementChild.textContent='无法连接账户服务，请检查网络。';$('retry').hidden=false;return}
+ if(op==='create'||op==='invite'){
+ const errors={'409':op==='create'?'用户名已被使用，请换一个。':'邮箱已注册或已有邀请，请检查下方列表。','429':'发送过于频繁，请稍后再试。','422':op==='create'?'建号失败，请检查用户名和密码强度。':'邀请邮件发送失败，请核对邮箱。','502':'账号可能已建好，但授权未确认，请刷新后核对。'};
+ message(errors[e.message]||'未能确认结果，请先刷新管理员列表再重试。',true);return
+ }
  if(origin===current)message(op==='issue'?'生成失败，请检查邮箱是否已授权。':op==='grant'?'授权失败，请确认账号已验证。':'操作失败，请稍后重试。',true)
  }finally{working=false;$('accounts').inert=false;$('styleForm').inert=false}
 }
@@ -72,8 +85,8 @@ $('exit').onclick=async()=>{
 let records=[],filter='',num=1,selected=null,busy=false;
 const labels={live:'已上架',draft:'草稿',offline:'已下架'},fields=$('editor').elements;
 function page(id){
- if(working&&current||current===id)return;
- current=id;clearCode();
+ if((working&&current)||current===id)return;
+ current=id;clearCode();resetDirect();if(id==='accounts')method(true);
  for(const b of document.querySelectorAll('nav button')){const on=b.dataset.page===id;$(b.dataset.page).hidden=!on;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}
  message()
 }
@@ -152,7 +165,7 @@ for(const k of ['category','cohort','query'])$(k).oninput=()=>{num=1;render()};
 $('next').onclick=()=>{num++;render()};$('prev').onclick=()=>{num--;render()};
 
 function clearCode(){$('fresh').hidden=true;$('newcode').value='';$('recipient').textContent=''}
-$('accounts').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('issue').click()}};
+$('accounts').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(!$('direct').hidden)$('createAdmin').click();else if(!$('mail').hidden)$('inviteMail').click()}};
 $('issue').onclick=async()=>{
  const field=$('accounts').elements.namedItem('email');if(!field.reportValidity())return;
  const email=field.value.trim().toLowerCase();
@@ -166,3 +179,45 @@ $('copy').onclick=async()=>{try{
 $('retry').onclick=()=>run('read',{});
 if(!token||location.hash.includes('access_token=')||location.hash.includes('error='))location.replace('/account/?manage=1'+location.hash);
 else run('read',{});
+
+function randomText(n){
+ const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+ const bytes=crypto.getRandomValues(new Uint8Array(n));
+ return Array.from(bytes,b=>alphabet[b%alphabet.length]).join('')
+}
+function resetDirect(){
+ for(const k of ['secret','handle','createdName','createdPassword'])$(k).value='';
+ $('created').hidden=true;$('secret').type=$('createdPassword').type='password';
+ $('reveal').textContent=$('showCreated').textContent='显示密码';$('copyLogin').textContent='复制登录信息'
+}
+function generate(){
+ resetDirect();$('direct').hidden=false;
+ $('handle').value='ztb_'+randomText(10).toLowerCase();
+ $('secret').value=randomText(16)+'!8aQ'
+}
+function method(direct){
+ clearCode();resetDirect();$('byName').setAttribute('aria-pressed',direct);$('byMail').setAttribute('aria-pressed',!direct);
+ $('mail').hidden=direct;$('direct').hidden=!direct;$('accounts').elements.namedItem('email').disabled=direct;
+ if(direct)generate()
+}
+$('byName').onclick=()=>{if($('direct').hidden&&$('created').hidden)method(true)};
+$('byMail').onclick=()=>method(false);
+$('randomize').onclick=$('another').onclick=generate;
+for(const [button,input] of [['reveal','secret'],['showCreated','createdPassword']]){
+ $(button).onclick=()=>{const show=$(input).type==='password';$(input).type=show?'text':'password';$(button).textContent=show?'隐藏密码':'显示密码'}
+}
+$('inviteMail').onclick=()=>{
+ const field=$('accounts').elements.namedItem('email');if(!field.reportValidity())return;
+ const email=field.value.trim().toLowerCase();
+ if(confirm('向 '+email+' 发送管理员邀请邮件？'))run('invite',{email})
+};
+$('createAdmin').onclick=()=>{
+ const name=$('handle').value.trim().toLowerCase(),password=$('secret').value;
+ if(!/^[a-z0-9][a-z0-9_-]{3,29}$/.test(name))return message('用户名为 4–30 位，以字母或数字开头，可含下划线和短横线。',true);
+ if(password.length<12||new TextEncoder().encode(password).length>72||!password.trim())return message('密码至少 12 位，最多 72 字节。',true);
+ if(confirm('创建 '+name+' 并立即授予做题本管理权限？'))run('create',{name,password})
+};
+$('copyLogin').onclick=async()=>{
+ try{await navigator.clipboard.writeText(['做题本管理 https://zuotiben.top/manage/','用户名 '+$('createdName').value,'初始密码 '+$('createdPassword').value,'请登录后在账户页修改密码。'].join('\n'));$('copyLogin').textContent='已复制'}
+ catch{message('复制失败，请显示密码后手动复制。',true)}
+};
