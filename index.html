@@ -3,11 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>公众号：做题本最TOP</title>
-  <meta property="og:title" content="做题本链接网页" />
-  <meta property="og:image" content="assets/nocode-logo.png" />
-  <meta property="og:description" content="一句话，呈所想。作品使用 NoCode 生成。" />
-  <link rel="icon" href="assets/favicon.ico" type="image/x-icon">
+  <title>考研做题本资料</title>
+  <meta property="og:title" content="考研做题本资料">
+  <meta name="description" content="按年份和学科搜索考研资料，查阅题本勘误。">
+  <style>
+    .resource-page{max-width:1320px;padding-block:24px 48px}
+    .group-contact{text-align:center;color:#475569;font-size:15px;margin:0 0 16px;user-select:all}
+    .resource-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+    .resource-card{min-width:0;overflow-wrap:anywhere;row-gap:16px}
+    .resource-card>div:first-child{margin-bottom:0}
+    .resource-card button{min-height:38px;padding-inline:4px}
+    @media(min-width:720px){.resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(min-width:1080px){.resource-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  </style>
   <link rel="stylesheet" href="assets/index.css">
   <script>
     window.NOCODE_ARTWORK_INFO = {
@@ -75,7 +83,7 @@
   };
 })();
 </script>
-  <script type="module" src="assets/index.js"></script>
+  <script type="module" src="assets/index.js?v=20261223-1"></script>
 </head>
 <body>
   <div id="root"></div>
