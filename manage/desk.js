@@ -5,6 +5,11 @@ function display(data){
  $('login').hidden=true;$('exit').hidden=false;$('role').hidden=!data.owner;const nav=document.querySelector('nav');if(nav.hidden){nav.hidden=false;page('books');sync()}
  paint(data.style);
  for(const [k,v] of Object.entries(data.style))$('styleForm').elements.namedItem(k).value=v;
+ $('pending').replaceChildren();
+ for(const email of data.pending||[]){
+ const row=node($('pending'),'div',email+' · 待激活 ');
+ button(row,'取消邀请',()=>{if(confirm('取消邀请 '+email+'？'))run('cancel',{email})}).type='button';
+ }
  $('people').replaceChildren();
  for(const acc of data.accounts){
  const row=document.createElement('div'),btn=document.createElement('button');
@@ -15,12 +20,12 @@ function display(data){
 async function run(op,args){
  msg.textContent='正在处理…';
  try{
- if(op==='read'){token=(await api('/auth/v1/token?grant_type=password',args)).access_token;$('login').reset();args={}}
+ if(op==='read'){token=args.access_token||(otp?(await api('/auth/v1/verify',{email:args.email.trim(),token:args.code.trim(),type:'email'})).access_token:(await api('/auth/v1/token?grant_type=password',{email:args.email.trim(),password:args.password})).access_token);$('login').reset();args={}}
  const data=await api('/rest/v1/rpc/ztb_manage',{op,args},token);
  display(data);$('accounts').reset();msg.textContent=op==='read'?'':'已保存，刷新首页即可查看。';
  }catch(e){
  if(op==='read'){token='';$('login').reset()}
- msg.textContent=op==='read'?'登录失败，请检查邮箱、密码和管理权限。':op==='grant'?'授权失败，请确认邮箱已验证且账号有效。':'操作失败，请刷新并重新登录。';
+ msg.textContent=op==='read'?'登录失败，请检查邮箱、密码或验证码和管理权限。':op==='grant'?'授权失败，请确认邮箱已验证且账号有效。':'操作失败，请刷新并重新登录。';
  }
 }
 for(const [id,op] of [['login','read'],['styleForm','style'],['accounts','grant']]){
@@ -91,3 +96,23 @@ $('editor').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new Fo
 $('add').onclick=()=>edit(null);$('cancel').onclick=()=>$('drawer').close();$('refresh').onclick=()=>sync();
 for(const k of ['category','cohort','query'])$(k).oninput=()=>{num=1;render()};
 $('next').onclick=()=>{num++;render()};$('prev').onclick=()=>{num--;render()};
+
+let otp=false;
+$('switch').onclick=()=>{
+ otp=!otp;$('code').hidden=$('send').hidden=!otp;$('pw').hidden=otp;
+ $('login').elements.namedItem('password').required=!otp;$('login').elements.namedItem('code').required=otp;
+ $('switch').textContent=otp?'改用密码登录':'改用邮箱验证码';msg.textContent=''
+};
+$('send').onclick=async()=>{
+ const email=$('login').elements.namedItem('email');if(!email.reportValidity())return;
+ $('send').disabled=true;
+ try{await api('/auth/v1/otp',{email:email.value.trim(),create_user:false});msg.textContent='请查收邮箱验证码。'}
+ catch{msg.textContent='请先确认邀请邮件，稍后再试。'}
+ finally{setTimeout(()=>$('send').disabled=false,60000)}
+};
+const hash=new URLSearchParams(location.hash.slice(1));
+if(hash.has('access_token')||hash.has('error')){
+ history.replaceState(null,'',location.pathname);
+ if(hash.get('access_token'))run('read',{access_token:hash.get('access_token')});
+ else msg.textContent='链接已失效，请尝试邮箱验证码登录。';
+}
