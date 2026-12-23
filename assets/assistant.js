@@ -24,12 +24,6 @@ strong{display:block;font-size:15px;margin:4px 0 10px}
 article button,#list>button{background:#edf4ff;color:#245db2;margin:3px 6px 3px 0;font-size:13px}
 article button+button{background:#fff6e7;color:#945e0c}
 @media(max-width:540px){dialog{inset:auto 6px 6px;width:calc(100% - 12px);height:87dvh;padding-bottom:env(safe-area-inset-bottom)}nav{padding:8px 4px}nav button,nav a{padding:0 7px}#open{height:44px;right:12px}}
-dialog{color-scheme:light;background:#fff}
-:host{--ink:var(--accent,#172235)}
-:host-context(.dark) dialog{background:#15161a;color:#f5f5f7}
-:host-context(.dark) input,:host-context(.dark) nav button:hover,:host-context(.dark) nav a:hover{background:#262832;color:#fff;border-color:#363945}
-:host-context(.dark) #status,:host-context(.dark) small{color:#b4b8c3}
-:host-context(.dark) article,:host-context(.dark) nav{border-color:#32343e}
 </style>
 <button id="open" aria-haspopup="dialog">${icon('M12 3Q12 12 3 12Q12 12 12 21Q12 12 21 12Q12 12 12 3M19 2v5M16.5 4.5h5')}搜题本 · AI</button>
 <dialog aria-label="做题本助手"><nav>
