@@ -76,16 +76,14 @@ function render(){
  }
  if(!found.length)el(list,'p','没有找到相关题本，试试老师姓名或书名中的数字。');
  for(const r of found){
- const card=el(list,'article','');el(card,'small',[r.year,r.category,r.type].filter(Boolean).join(' · '));el(card,'strong',r.name);
+ const card=el(list,'article','');el(card,'small',[r.pinned?'置顶':'',r.year,r.category,r.type].filter(Boolean).join(' · '));el(card,'strong',r.name);
  if(r.jieshao)el(card,'small',r.jieshao);
+ if(r.url){const link=el(card,'a','打开资料 ↗');link.href=r.url;link.target='_blank';link.rel='noopener noreferrer'}
 
  }
 }
 async function load(){
  status.textContent='正在读取本地资料…';list.replaceChildren();
- try{rows=(await Promise.all(['materials_2026','materials'].map(async (file,i)=>{
- const res=await fetch('data/'+file+'.json?v=3');if(!res.ok)throw Error();
- return (await res.json()).map(r=>{const year=i?'26 届':'27 届';return {...r,year,title:norm(r.name),key:norm([year,i?'2025年':'2026年',r.name,r.category,r.type,r.jieshao].join(' '))}})
- }))).flat();loaded=true;render()}catch{status.textContent='资料加载失败，请检查网络。';el(list,'button','重新加载').onclick=load}
+ try{const data=await (await import('./catalog.js?v=4')).catalog();rows=data.map(r=>{const year=r.year===2026?'27 届':'26 届';return {...r,year,title:norm(r.name),key:norm([year,r.year+'年',r.name,r.category,r.type,r.jieshao].join(' '))}});loaded=true;render()}catch{status.textContent='资料加载失败，请检查网络。';el(list,'button','重新加载').onclick=load}
 }
 input.oninput=render;

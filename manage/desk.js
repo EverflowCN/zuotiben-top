@@ -1,0 +1,93 @@
+import {api,paint} from '../assets/theme.js';
+const $=s=>document.getElementById(s),msg=$('msg');
+let token='';
+function display(data){
+ $('login').hidden=true;$('exit').hidden=false;$('role').hidden=!data.owner;const nav=document.querySelector('nav');if(nav.hidden){nav.hidden=false;page('books');sync()}
+ paint(data.style);
+ for(const [k,v] of Object.entries(data.style))$('styleForm').elements.namedItem(k).value=v;
+ $('people').replaceChildren();
+ for(const acc of data.accounts){
+ const row=document.createElement('div'),btn=document.createElement('button');
+ row.textContent=acc.email;btn.type='button';btn.textContent='撤销';
+ btn.onclick=()=>{if(confirm('撤销 '+acc.email+' 的管理权限？'))run('revoke',{uid:acc.uid})};row.append(btn);$('people').append(row);
+ }
+}
+async function run(op,args){
+ msg.textContent='正在处理…';
+ try{
+ if(op==='read'){token=(await api('/auth/v1/token?grant_type=password',args)).access_token;$('login').reset();args={}}
+ const data=await api('/rest/v1/rpc/ztb_manage',{op,args},token);
+ display(data);$('accounts').reset();msg.textContent=op==='read'?'':'已保存，刷新首页即可查看。';
+ }catch(e){
+ if(op==='read'){token='';$('login').reset()}
+ msg.textContent=op==='read'?'登录失败，请检查邮箱、密码和管理权限。':op==='grant'?'授权失败，请确认邮箱已验证且账号有效。':'操作失败，请刷新并重新登录。';
+ }
+}
+for(const [id,op] of [['login','read'],['styleForm','style'],['accounts','grant']]){
+ $(id).onsubmit=async e=>{e.preventDefault();const btn=e.submitter;if(btn)btn.disabled=true;await run(op,Object.fromEntries(new FormData($(id))));if(btn)btn.disabled=false}
+}
+$('exit').onclick=async()=>{try{await api('/auth/v1/logout?scope=local',{},token)}finally{token='';location.reload()}};
+
+let records=[],filter='',num=1,selected=null,busy=false;
+const labels={live:'已上架',draft:'草稿',offline:'已下架'},fields=$('editor').elements;
+function page(id){
+ for(const b of document.querySelectorAll('nav button')){const on=b.dataset.page===id;$(b.dataset.page).hidden=!on;b.classList.toggle('active',on)}
+ msg.textContent=''
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
+function node(parent,tag,value,cls=''){const e=document.createElement(tag);e.textContent=value;e.className=cls;parent.append(e);return e}
+function button(parent,title,handler,cls=''){const e=node(parent,'button',title,cls);e.onclick=handler;return e}
+function match(b,k){return !k||(k==='pin'?b.pinned:b.state===k)}
+function render(){
+ const q=$('query').value.toLowerCase().trim(),yr=$('cohort').value,cat=$('category').value;
+ const pool=records.filter(b=>(!yr||b.year==yr)&&(!cat||cat===b.category)&&[b.name,b.category,b.type,b.jieshao].join(' ').toLowerCase().includes(q));
+ $('stats').replaceChildren();
+ for(const [k,v] of Object.entries({'':'全部',...labels,pin:'置顶'})){
+ const btn=button($('stats'),v,()=>{filter=k;num=1;render()},filter===k?'chosen':'');
+ node(btn,'b',pool.filter(r=>match(r,k)).length)
+ }
+ const rows=pool.filter(b=>match(b,filter)),pages=Math.max(1,Math.ceil(rows.length/10));num=Math.min(num,pages);
+ $('rows').replaceChildren();if(!rows.length)node($('rows'),'p','没有符合条件的题本');
+ for(const b of rows.slice((num-1)*10,num*10)){
+ const row=node($('rows'),'div','','row'),info=node(row,'div','','info'),name=node(info,'strong','');
+ if(b.pinned)node(name,'span','置顶 '+b.priority,'pin');name.append(b.name);
+ node(info,'small',[b.year===2026?'27 届':'26 届',b.category||'未分类',b.type,b.url?'有链接':'',b.created_at.slice(0,10)].filter(Boolean).join(' · '));
+ node(row,'em',labels[b.state],b.state);
+ const bar=node(row,'div','','actions');
+ button(bar,'编辑',()=>edit(b));
+ button(bar,b.pinned?'取消置顶':'置顶',()=>sync({...b,pinned:!b.pinned}));
+ const action=b.state==='live'?'下架':'上架';
+ button(bar,action,()=>{if(confirm('确认'+action+'《'+b.name+'》？'))sync({...b,state:b.state==='live'?'offline':'live'})})
+ }
+ $('total').textContent=rows.length+' 份 · '+num+' / '+pages+' 页';$('prev').disabled=num<=1;$('next').disabled=num>=pages
+}
+function options(){
+ const cat=$('category'),value=cat.value;cat.replaceChildren(new Option('全部分类',''));
+ for(const [id,k] of [['cats','category'],['types','type']]){
+ $(id).replaceChildren();
+ for(const s of new Set(records.map(r=>r[k]).filter(Boolean))){$(id).append(new Option(s,s));if(id==='cats')cat.append(new Option(s,s))}
+ }
+ cat.value=value
+}
+async function sync(args){
+ if(busy)return;busy=true;$('submit').disabled=true;
+ const where=$('drawer').open?$('error'):msg;where.textContent='';
+ try{
+ records=await api('/rest/v1/rpc/ztb_books',{op:args?'save':'list',args:args||{}},token);
+ if(args&&$('drawer').open){$('drawer').close();filter='';num=1;for(const k of ['category','cohort','query'])$(k).value=''}
+ options();render();msg.textContent=args?'已保存，刷新资料库即可查看。':''
+ }catch(e){where.textContent=e.message==='409'?'这条题本已被修改，请关闭并刷新列表后重新编辑。':e.message==='400'?'请检查名称、分类和 HTTPS 地址。':'未能完成操作，请检查网络或重新登录。'}
+ finally{busy=false;$('submit').disabled=false}
+}
+function edit(b){
+ if(busy)return;selected=b;$('editor').reset();$('error').textContent='';$('editTitle').textContent=b?'编辑题本':'新增题本';
+ if(b){for(const k of ['name','year','state','type','category','url','priority','jieshao'])fields.namedItem(k).value=b[k]??'';fields.namedItem('pinned').checked=b.pinned}
+ $('drawer').showModal();$('drawer').scrollTop=0;fields.namedItem('name').focus()
+}
+$('editor').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));data.pinned=fields.namedItem('pinned').checked;
+ if(!data.name.trim())return;
+ if(data.state==='live'&&selected?.state!=='live'&&!confirm('确认公开发布这份题本？'))return;
+ sync({...selected,...data})};
+$('add').onclick=()=>edit(null);$('cancel').onclick=()=>$('drawer').close();$('refresh').onclick=()=>sync();
+for(const k of ['category','cohort','query'])$(k).oninput=()=>{num=1;render()};
+$('next').onclick=()=>{num++;render()};$('prev').onclick=()=>{num--;render()};

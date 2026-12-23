@@ -1,12 +1,23 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>做题本管理</title>
-<style>
-*{box-sizing:border-box}body{background:#f5f7fa;color:#172235;font:15px/1.6 system-ui;margin:0 auto;max-width:650px;padding:6vh 18px}section,form{background:white;border-radius:20px;padding:24px;border:1px solid #e1e7ee;margin:16px 0}h1,h2{margin:0 0 12px}h2{font-size:18px}p,a{color:#566780}button,input,select{font:inherit;border:1px solid #dce3ec;border-radius:10px;padding:10px 14px}input,select{width:100%;margin:5px 0 16px;background:white;color:inherit}button{background:var(--accent,#172235);color:white;cursor:pointer}#exit{float:right}#people div{overflow-wrap:anywhere;border-top:1px solid #eee;padding:12px 0}#people button{margin-left:10px}#msg{color:#80451b}a{text-decoration:none}</style>
-<a href="../">← 返回资料库</a><button id="exit" hidden>退出登录</button><h1>做题本管理</h1>
-<div id="msg" role="status"></div>
-<form id="login"><h2>管理员登录</h2><p>使用已获授权的 Everflow Study 账号。关闭或刷新页面后需重新登录。</p>
-<label>邮箱<input type="email" name="email" required autocomplete="username"></label><label>密码<input type="password" name="password" autocomplete="current-password" required></label><button>登录</button></form>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>做题本管理 · Everflow</title>
+<link rel="stylesheet" href="desk.css?v=4">
+<body><aside><a class="brand" href="/"><b>Ｅ</b> Everflow</a><nav hidden><button data-page="books" class="active">题本管理</button><button data-page="styleForm">主题外观</button><button data-page="accounts" id="role">账号权限</button></nav><a href="/">返回资料库 ↗</a><button id="exit" hidden>退出登录</button></aside>
+<main><div id="msg" role="status"></div>
+<form id="login"><small>EVERFLOW　 /　做题本</small><h1>管理员登录</h1><p>使用已获授权的 Everflow Study 账号</p><label>邮箱<input type="email" name="email" required autocomplete="username"></label><label>密码<input type="password" name="password" autocomplete="current-password" required></label><button class="primary">登录</button></form>
+<section id="books" hidden><header><h1>题本管理</h1><button id="add" class="primary">＋ 新增题本</button></header><div id="stats"></div>
+<div class="bar"><input type="search" id="query" placeholder="搜索题本、科目或备注" aria-label="搜索题本"><select id="cohort" aria-label="届别"><option value="">全部届别</option><option value="2026">27 届</option><option value="2025">26 届</option></select><select id="category" aria-label="分类"></select><button id="refresh">刷新</button></div>
+<div id="rows"></div><footer><span id="total"></span><button id="prev">上一页</button><button id="next">下一页</button></footer></section>
 <form id="styleForm" hidden><h2>全站外观</h2><label>主题色<select name="theme"><option value="ink">墨黑</option><option value="blue">湖蓝</option><option value="jade">竹青</option><option value="plum">藤紫</option></select></label>
 <label>卡片间距<select name="density"><option value="regular">标准</option><option value="compact">紧凑</option></select></label>
-<label>宽屏每行卡片数<select name="cols"><option>2</option><option>3</option><option>4</option></select></label><button>保存并应用</button></form>
-<form id="accounts" hidden><h2>管理员账号</h2><p>站长可授权已验证的 Everflow 账号管理本站外观。撤销授权不会删除学习账号。</p><div id="people"></div><label>账号邮箱<input type="email" name="email" required></label><button>授权管理员</button></form>
-<script type="module" src="./manage.js"></script></html>
+<label>宽屏每行卡片数<select name="cols"><option>2</option><option>3</option><option>4</option></select></label><button class="primary">保存并应用</button></form>
+<form id="accounts" hidden><h2>管理员账号</h2><p>站长可授权已验证的 Everflow 账号管理本站外观。撤销授权不会删除学习账号。</p><div id="people"></div><label>账号邮箱<input type="email" name="email" required></label><button class="primary">授权管理员</button></form>
+
+</main>
+<dialog id="drawer"><form id="editor"><header><h2 id="editTitle">新增题本</h2><button type="button" id="cancel" aria-label="关闭">×</button></header>
+<label>题本名称<input name="name" required maxlength="140" placeholder="例如 27 张宇强化 36 讲"></label>
+<div class="pair"><label>届别<select name="year"><option value="2026">27 届</option><option value="2025">26 届</option></select></label><label>状态<select name="state"><option value="draft">草稿</option><option value="live">已上架</option><option value="offline">已下架</option></select></label></div>
+<div class="pair"><label>分类<input list="cats" name="category" maxlength="40" placeholder="数学"></label><label>类型<input name="type" list="types" maxlength="40" placeholder="习题"></label></div><datalist id="cats"></datalist><datalist id="types"></datalist>
+<label>简介<textarea rows="4" name="jieshao" maxlength="800"></textarea></label>
+<label>资料地址（选填）<input type="url" name="url" placeholder="https://" maxlength="2048" pattern="https://.+"></label>
+<div class="pair"><label><input type="checkbox" name="pinned"> 首页置顶</label><label>置顶优先级<input type="number" name="priority" min="0" max="999" required value="0"></label></div>
+<p>数字越大越靠前，同级按发布时间倒序。草稿和下架题本仅后台可见。</p><div id="error" role="alert"></div><button id="submit" class="primary">保存</button></form></dialog>
+<script type="module" src="desk.js?v=4"></script></body></html>
