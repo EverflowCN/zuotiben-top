@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>做题本管理</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f7fa;color:#172235;font:15px/1.6 system-ui;margin:0 auto;max-width:650px;padding:6vh 18px}section,form{background:white;border-radius:20px;padding:24px;border:1px solid #e1e7ee;margin:16px 0}h1,h2{margin:0 0 12px}h2{font-size:18px}p,a{color:#566780}button,input,select{font:inherit;border:1px solid #dce3ec;border-radius:10px;padding:10px 14px}input,select{width:100%;margin:5px 0 16px;background:white;color:inherit}button{background:var(--accent,#172235);color:white;cursor:pointer}#exit{float:right}#people div{overflow-wrap:anywhere;border-top:1px solid #eee;padding:12px 0}#people button{margin-left:10px}#msg{color:#80451b}a{text-decoration:none}</style>
+<a href="../">← 返回资料库</a><button id="exit" hidden>退出登录</button><h1>做题本管理</h1>
+<div id="msg" role="status"></div>
+<form id="login"><h2>管理员登录</h2><p>使用已获授权的 Everflow Study 账号。关闭或刷新页面后需重新登录。</p>
+<label>邮箱<input type="email" name="email" required autocomplete="username"></label><label>密码<input type="password" name="password" autocomplete="current-password" required></label><button>登录</button></form>
+<form id="styleForm" hidden><h2>全站外观</h2><label>主题色<select name="theme"><option value="ink">墨黑</option><option value="blue">湖蓝</option><option value="jade">竹青</option><option value="plum">藤紫</option></select></label>
+<label>卡片间距<select name="density"><option value="regular">标准</option><option value="compact">紧凑</option></select></label>
+<label>宽屏每行卡片数<select name="cols"><option>2</option><option>3</option><option>4</option></select></label><button>保存并应用</button></form>
+<form id="accounts" hidden><h2>管理员账号</h2><p>站长可授权已验证的 Everflow 账号管理本站外观。撤销授权不会删除学习账号。</p><div id="people"></div><label>账号邮箱<input type="email" name="email" required></label><button>授权管理员</button></form>
+<script type="module" src="./manage.js"></script></html>

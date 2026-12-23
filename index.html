@@ -57,7 +57,7 @@
     if (method === 'GET' && pathname.startsWith('/rest/v1/')) {
       const table = pathname.split('/').filter(Boolean).pop();
       if (table && tables.has(table)) {
-        return nativeFetch(new URL('data/' + table + '.json', document.baseURI), init);
+        return nativeFetch(new URL('data/' + table + '.json?v=3', document.baseURI), init);
       }
       return Promise.resolve(jsonResponse('[]'));
     }
@@ -83,11 +83,20 @@
   };
 })();
 </script>
-  <script type="module" src="assets/index.js?v=20261223-1"></script>
-</head>
+  <script type="module" src="assets/index.js?v=20261223-3"></script>
+<script>if(location.hash==='#/admin')location.replace('/manage/')</script>
+<script type="module" src="assets/theme.js"></script>
+<style>
+.resource-page button.bg-gray-900,.resource-page button.bg-gray-800,.resource-page .bg-slate-900,.resource-page .bg-slate-950{background-color:var(--accent,#172235)}
+.resource-page .group-contact,.resource-card strong{color:var(--accent,#172235)}
+.resource-card:hover{border-color:var(--accent,#172235)}
+@media(min-width:1080px){.resource-grid{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}}
+html[data-density=compact] .resource-grid{gap:6px}
+html[data-density=compact] .resource-card{padding:9px}
+</style></head>
 <body>
   <div id="root"></div>
   <noscript>请启用 JavaScript 以浏览此页面。</noscript>
-  <script type="module" src="assets/assistant.js?v=1"></script>
+  <script type="module" src="assets/assistant.js?v=3"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@ document.body.append(host);
 const root=host.attachShadow({mode:'open'});
 const icon=path=>'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
 root.innerHTML=`<style>
-:host{font:14px/1.5 system-ui,sans-serif;color:#172235;--gap:max(16px,env(safe-area-inset-bottom));--ink:#172235}
+:host{font:14px/1.5 system-ui,sans-serif;color:#172235;--gap:max(16px,env(safe-area-inset-bottom));--ink:var(--accent,#172235)}
 *{box-sizing:border-box} [hidden]{display:none!important}
 button,input,a{font:inherit;color:inherit}button,a{cursor:pointer;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:12px;min-height:38px;padding:0 10px;gap:6px}
 button:hover,a:hover{background:#eef2f7}button:focus-visible,a:focus-visible{outline:2px solid #4177cf}
@@ -77,15 +77,14 @@ function render(){
  if(!found.length)el(list,'p','没有找到相关题本，试试老师姓名或书名中的数字。');
  for(const r of found){
  const card=el(list,'article','');el(card,'small',[r.year,r.category,r.type].filter(Boolean).join(' · '));el(card,'strong',r.name);
- for(const [name,url] of [['百度网盘',r.baidu_link],['夸克网盘',r.quake_link]])if(url?.trim()){
- const b=el(card,'button','复制'+name);b.onclick=async()=>{try{await navigator.clipboard.writeText(url);b.textContent='已复制';setTimeout(()=>b.textContent='复制'+name,1600)}catch{window.prompt('请手动复制链接',url)}}
- }
+ if(r.jieshao)el(card,'small',r.jieshao);
+
  }
 }
 async function load(){
  status.textContent='正在读取本地资料…';list.replaceChildren();
  try{rows=(await Promise.all(['materials_2026','materials'].map(async (file,i)=>{
- const res=await fetch('data/'+file+'.json');if(!res.ok)throw Error();
+ const res=await fetch('data/'+file+'.json?v=3');if(!res.ok)throw Error();
  return (await res.json()).map(r=>{const year=i?'26 届':'27 届';return {...r,year,title:norm(r.name),key:norm([year,i?'2025年':'2026年',r.name,r.category,r.type,r.jieshao].join(' '))}})
  }))).flat();loaded=true;render()}catch{status.textContent='资料加载失败，请检查网络。';el(list,'button','重新加载').onclick=load}
 }
