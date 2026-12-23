@@ -1,5 +1,5 @@
 .efbar{background:var(--paper,#fff);border-bottom:1px solid var(--line,#e8e8ec);color:var(--ink,#111217);font:14px/1.45 system-ui,sans-serif}
-.efbar>div,.efbrand,.efbar nav,#efmode{display:flex;align-items:center}.efbar>div{max-width:1320px;margin:auto;height:70px;padding:0 18px;justify-content:space-between}.efbar a{color:inherit;text-decoration:none}.efbar nav{gap:22px}.efbar nav a:hover,.efbar nav a[aria-current]{color:#f31224}.efbrand{font-size:21px;font-weight:900;letter-spacing:-.03em;gap:10px}.efbrand img{width:38px;border-radius:10px}.efbrand small{display:block;font:10px/1.5 serif;color:var(--muted,#737780);letter-spacing:.12em}#efmode{background:var(--soft,#f6f6f7);color:inherit;border:1px solid var(--line,#e8e8ec);border-radius:50%;width:36px;height:36px;justify-content:center;cursor:pointer;padding:0}
+.efbar>div,.efbrand,.efbar nav,#efmode{display:flex;align-items:center}.efbar>div{max-width:1320px;margin:auto;height:70px;padding:0 18px;justify-content:space-between}.efbar a{color:inherit;text-decoration:none}.efbar nav{gap:22px}.efbar nav a:hover,.efbar nav a[aria-current]{color:var(--accent,#3979b9)}.efbrand{font-size:21px;font-weight:900;letter-spacing:-.03em;gap:10px}.efbrand img{width:38px;border-radius:10px}.efbrand small{display:block;font:10px/1.5 serif;color:var(--muted,#737780);letter-spacing:.12em}#efmode{background:var(--soft,#f6f6f7);color:inherit;border:1px solid var(--line,#e8e8ec);border-radius:50%;width:36px;height:36px;justify-content:center;cursor:pointer;padding:0}
 @media(max-width:620px){.efai{display:none}.efbar>div{padding:0 12px;height:62px}.efbar nav{gap:12px}.efbrand{font-size:18px;gap:6px}.efbrand img{width:32px}}
 @media(max-width:350px){.efbar nav{gap:8px;font-size:12px}.efbrand small{display:none}}
 [hidden]{display:none!important}
@@ -8,10 +8,13 @@ html.dark body,html.dark #root .min-h-screen,html.dark #root .sticky{background:
 html.dark #root .resource-card,html.dark #root input,html.dark #root [class*="bg-white"]{background-color:var(--card)!important;border-color:var(--line);color:var(--ink)}
 html.dark #root [class*="text-gray-"],html.dark #root [class*="text-slate-"],html.dark #root .download{color:var(--ink)}
 html.dark #root [class*="bg-gray-50"],html.dark #root [class*="bg-slate-"],html.dark #root [class*="bg-gray-100"]{background-color:var(--soft)}
-html.dark #root button[class*="bg-gray-9"],html.dark #root button[class*="bg-gray-8"]{color:white;background:#ab1421}
-html.dark #root .resource-card:hover{border-color:#f31224}
+html.dark #root button[class*="bg-gray-9"],html.dark #root button[class*="bg-gray-8"]{color:white;background:var(--accent,#3979b9)}
+html.dark #root .resource-card:hover{border-color:var(--accent,#3979b9)}
 .resource-page .resource-card{border-radius:20px}
 .resource-page .resource-card:hover{box-shadow:0 12px 32px #1112170d}
 .resource-page .sticky input{border-radius:16px}
 .account-shell input{font-size:16px;min-width:0}.account-shell .study-form>*{min-width:0}.account-shell .timer-btn{cursor:pointer}.account-shell .timer-btn:disabled{opacity:.55;cursor:wait}.account-shell .auth-feedback:not(:empty){padding:12px;margin-top:12px;background:var(--soft);color:var(--ink);border-radius:12px;overflow-wrap:anywhere}
 .account-shell .otp-boxes input{font-size:20px}.account-shell .otp-stage{min-width:0}.account-shell [data-user-email]{overflow-wrap:anywhere}
+
+:root{--accent:#3979b9}.efbar nav a[aria-current]{color:var(--accent)}
+#inviteBox .password-fallback{margin:0;padding:0;border:0}
