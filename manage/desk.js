@@ -29,6 +29,7 @@ function display(data){
  if(shell.hidden){gate.hidden=true;shell.hidden=false;page('books');sync()}
   paint(data.style);
  for(const [k,v] of Object.entries(data.style))$('styleForm').elements.namedItem(k).value=v;
+ refreshAllChoices();
  $('pending').replaceChildren();
  if(!data.invitations?.length)$('pending').textContent='暂无待激活邀请';
  for(const {email,hint,expires} of data.invitations||[]){
@@ -86,6 +87,7 @@ $('exit').onclick=async()=>{
 };
 
 let records=[],filter='',num=1,selected=null,busy=false;
+const checked=new Set();let visibleMatches=[];
 const labels={live:'已上架',draft:'草稿',offline:'已下架'},fields=$('editor').elements;
 function page(id){
  if((working&&current)||current===id)return;
@@ -110,13 +112,17 @@ function render(){
  for(const btn of $('stats').children){
  const k=btn.dataset.filter;btn.lastElementChild.textContent=counts[k];btn.classList.toggle('chosen',filter===k);btn.setAttribute('aria-pressed',String(filter===k))
  }
- const rows=pool.filter(b=>match(b,filter)),pages=Math.max(1,Math.ceil(rows.length/10));num=Math.min(num,pages);
+ const rows=pool.filter(b=>match(b,filter));visibleMatches=rows;
+ for(const id of checked)if(!rows.some(b=>b.id===id))checked.delete(id);
+ updateBulk();
+ const pages=Math.max(1,Math.ceil(rows.length/10));num=Math.min(num,pages);
  const content=document.createDocumentFragment();
  const positions=new Map([...$('rows').children].map(el=>[el.dataset.id,el.getBoundingClientRect().top]));
  if(!rows.length)node(content,'p','没有符合条件的题本');
  for(const b of rows.slice((num-1)*10,num*10)){
  const row=node(content,'div','','row'),info=node(row,'div','','info'),name=node(info,'strong','');
  row.dataset.id=b.id;
+ const pick=document.createElement('input');pick.type='checkbox';pick.checked=checked.has(b.id);pick.setAttribute('aria-label','选择 '+b.name);pick.onchange=()=>{if(pick.checked)checked.add(b.id);else checked.delete(b.id);updateBulk()};row.prepend(pick);
  if(b.pinned)node(name,'span','置顶 '+b.priority,'pin');name.append(b.name);
  node(info,'small',[b.year===2026?'27 届':'26 届',b.category||'未分类',b.type,b.url?'有链接':'',b.created_at.slice(0,10)].filter(Boolean).join(' · '));
  node(row,'em',labels[b.state],b.state);
@@ -140,7 +146,7 @@ function options(){
  $(id).replaceChildren();
  for(const s of new Set(records.map(r=>r[k]).filter(Boolean))){$(id).append(new Option(s,s));if(id==='cats')cat.append(new Option(s,s))}
  }
- cat.value=value
+ cat.value=value;refreshChoices(cat)
 }
 async function sync(args){
  if(busy||leaving)return;busy=true;$('submit').disabled=true;$('cancel').disabled=true;$('rows').inert=true;$('refresh').disabled=true;$('add').disabled=true;$('books').setAttribute('aria-busy','true');
@@ -156,7 +162,7 @@ async function sync(args){
 function edit(b){
  if(busy)return;selected=b;$('editor').reset();$('error').textContent='';$('editTitle').textContent=b?'编辑题本':'新增题本';
  if(b){for(const k of ['name','year','state','type','category','url','priority','jieshao'])fields.namedItem(k).value=b[k]??'';fields.namedItem('pinned').checked=b.pinned}
- $('drawer').showModal();$('drawer').scrollTop=0;fields.namedItem('name').focus()
+ refreshAllChoices();$('drawer').showModal();$('drawer').scrollTop=0;fields.namedItem('name').focus()
 }
 $('editor').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));data.pinned=fields.namedItem('pinned').checked;
  if(!data.name.trim()){$('error').textContent='请填写题本名称';return}
@@ -166,6 +172,27 @@ $('drawer').oncancel=e=>{if(busy)e.preventDefault()};
 $('add').onclick=()=>edit(null);$('cancel').onclick=()=>$('drawer').close();$('refresh').onclick=()=>sync();
 for(const k of ['category','cohort','query'])$(k).oninput=()=>{num=1;render()};
 $('next').onclick=()=>{num++;render()};$('prev').onclick=()=>{num--;render()};
+
+const bulkBar=node($('books'),'div','','bulk-bar');$('books').insertBefore(bulkBar,$('rows'));
+const bulkCount=node(bulkBar,'span','');bulkCount.setAttribute('aria-live','polite');
+const allBtn=button(bulkBar,'正选 / 全选',()=>{visibleMatches.forEach(b=>checked.add(b.id));render()});
+const invertBtn=button(bulkBar,'反选',()=>{visibleMatches.forEach(b=>checked.has(b.id)?checked.delete(b.id):checked.add(b.id));render()});
+const clearBtn=button(bulkBar,'取消选择',()=>{checked.clear();render()});
+const offlineBtn=button(bulkBar,'一键下架',()=>bulkState('offline'),'bulk-danger');
+const liveBtn=button(bulkBar,'批量上架',()=>bulkState('live'));
+function updateBulk(){bulkCount.textContent='已选 '+checked.size+' / '+visibleMatches.length+'（全部筛选结果）';allBtn.disabled=busy||!visibleMatches.length;invertBtn.disabled=allBtn.disabled;clearBtn.disabled=busy||!checked.size;offlineBtn.disabled=busy||!visibleMatches.some(b=>checked.has(b.id)&&b.state!=='offline');liveBtn.disabled=busy||!visibleMatches.some(b=>checked.has(b.id)&&b.state!=='live')}
+async function bulkState(state){
+ if(busy||leaving)return;const ids=visibleMatches.filter(b=>checked.has(b.id)&&b.state!==state).map(b=>b.id);if(!ids.length||!confirm('确认'+(state==='offline'?'下架':'公开上架')+' '+ids.length+' 份题本？操作范围包含筛选结果的所有分页。'))return;
+ busy=true;updateBulk();$('rows').inert=true;$('refresh').disabled=true;$('add').disabled=true;let done=0,failed=false;
+ try{records=await api('/rest/v1/rpc/ztb_books',{op:'list',args:{}},token);
+ for(const id of ids){if(leaving)break;const b=records.find(r=>r.id===id);if(!b)throw Error('missing');if(b.state!==state)records=await api('/rest/v1/rpc/ztb_books',{op:'save',args:{...b,state}},token);checked.delete(id);done++;bulkCount.textContent='处理中 '+done+' / '+ids.length}
+ }catch(e){failed=true;if(expired(e))return;try{records=await api('/rest/v1/rpc/ztb_books',{op:'list',args:{}},token)}catch{}}
+ finally{busy=false;$('rows').inert=false;$('refresh').disabled=false;$('add').disabled=false;if(!leaving){options();render();message(failed?'已确认 '+done+' / '+ids.length+' 份，操作中断，请刷新核对后重试。':'已处理 '+done+' 份题本。',failed)}}
+}
+const choiceGroups=new Map();
+function refreshChoices(select){const group=choiceGroups.get(select);if(!group)return;group.replaceChildren();for(const opt of select.options){const b=button(group,opt.textContent,()=>{select.value=opt.value;refreshChoices(select);select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}))});b.type='button';b.disabled=opt.disabled;b.setAttribute('aria-pressed',String(select.value===opt.value))}}
+function refreshAllChoices(){for(const select of choiceGroups.keys())refreshChoices(select)}
+for(const select of document.querySelectorAll('select')){const group=document.createElement('div');group.className='choice-group';group.setAttribute('role','group');group.setAttribute('aria-label',select.getAttribute('aria-label')||select.closest('label')?.firstChild?.textContent?.trim()||select.name);select.after(group);select.hidden=true;choiceGroups.set(select,group);refreshChoices(select)}
 
 function clearCode(){$('fresh').hidden=true;$('newcode').value='';$('recipient').textContent=''}
 $('accounts').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(!$('direct').hidden)$('createAdmin').click();else if(!$('mail').hidden)$('inviteMail').click()}};
