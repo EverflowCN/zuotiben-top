@@ -36,20 +36,22 @@ function display(data){
  button(row,'取消邀请',()=>{if(confirm('取消邀请 '+email+'？'))run('cancel',{email})}).type='button';
  }
  $('people').replaceChildren();
- for(const acc of data.accounts){
+ if(!data.accounts?.length)node($('people'),'p','暂无已授权管理员');
+ for(const acc of data.accounts||[]){
  const row=document.createElement('div'),btn=document.createElement('button');
  const label=acc.email.replace(/@admin\.zuotiben\.invalid$/,'');row.textContent=label===acc.email?label:label+' · 用户名登录';btn.type='button';btn.textContent='撤销';
  btn.onclick=()=>{if(confirm('撤销 '+label+' 的管理权限？'))run('revoke',{uid:acc.uid})};row.append(btn);$('people').append(row);
  }
 }
 async function run(op,args){if(working||leaving)return;
- working=true;clearCode();const origin=current;
- if(op==='read'){$('retry').hidden=true;gate.firstElementChild.textContent='正在核对管理权限…'}
+ working=true;clearCode();const origin=current;let provisioned=false;
+ if(op==='read'&&shell.hidden){$('retry').hidden=true;gate.firstElementChild.textContent='正在核对管理权限…'}
  else{message();$('accounts').inert=true;$('styleForm').inert=true}
  try{
   const provision=op==='create'||op==='invite';
  if(provision){
   await api('/functions/v1/ztb-admin-accounts',{op,args},token);
+  provisioned=true;
   if(leaving)return;
   if(op==='create'){
    resetDirect();$('createdName').value=args.name;$('createdPassword').value=args.password;
@@ -61,11 +63,12 @@ async function run(op,args){if(working||leaving)return;
  display(data);
  if(op==='grant'||op==='issue')$('accounts').elements.namedItem('email').value='';
  if(origin!==current)return;
- message(op==='create'?'已创建并授予管理权限。':op==='invite'?'邀请邮件已提交，请提醒对方验证邮箱。':op==='issue'?'已生成，请复制后单独发送给受邀人。':'已保存。');
+ message(op==='read'?'管理员列表已刷新。':op==='create'?'已创建并授予管理权限。':op==='invite'?'邀请邮件已提交，请提醒对方验证邮箱。':op==='issue'?'已生成，请复制后单独发送给受邀人。':'已保存。');
  if(data.issued){$('fresh').hidden=false;$('recipient').textContent=args.email;$('newcode').value=data.issued;$('copy').textContent='复制邀请说明'}
  }catch(e){
  if(expired(e))return;
- if(op==='read'){gate.firstElementChild.textContent='无法连接账户服务，请检查网络。';$('retry').hidden=false;return}
+ if(op==='read'){if(shell.hidden){gate.firstElementChild.textContent='无法连接账户服务，请检查网络。';$('retry').hidden=false}else message('刷新失败，当前列表可能已过期。',true);return}
+ if(provisioned){message(op==='create'?'账号已创建，但列表刷新失败。请先保存登录信息，再刷新列表。':'邀请已提交，但列表刷新失败。请刷新列表核对，不要重复发送。',true);return}
  if(op==='create'||op==='invite'){
  const errors={'409':op==='create'?'用户名已被使用，请换一个。':'邮箱已注册或已有邀请，请检查下方列表。','429':'发送过于频繁，请稍后再试。','422':op==='create'?'建号失败，请检查用户名和密码强度。':'邀请邮件发送失败，请核对邮箱。','502':'账号可能已建好，但授权未确认，请刷新后核对。'};
  message(errors[e.message]||'未能确认结果，请先刷新管理员列表再重试。',true);return
@@ -177,6 +180,9 @@ $('copy').onclick=async()=>{try{
  }catch{$('newcode').select();$('copy').textContent='请手动复制邀请码'}};
 
 $('retry').onclick=()=>run('read',{});
+const refreshAccounts=button($('accounts'),'刷新管理员列表',()=>run('read',{}));
+refreshAccounts.type='button';
+$('accounts').insertBefore(refreshAccounts,$('pending').previousElementSibling);
 if(!token||location.hash.includes('access_token=')||location.hash.includes('error='))location.replace('/account/?manage=1'+location.hash);
 else run('read',{});
 
