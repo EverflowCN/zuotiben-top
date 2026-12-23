@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-:root{--bg:#f7f7f8;--paper:#fff;--text:#17181c;--muted:#646875;--line:#e6e6ea;--red:#df1329;--tint:#fff0f1;--green:#147657;--mint:#eaf8f2;--gold:#95601c;--sand:#fff6e5;--ease:cubic-bezier(.2,.75,.25,1)}
-:root.dark{color-scheme:dark;--bg:#101114;--paper:#191a1f;--text:#f6f6f7;--muted:#afb2bf;--line:#303139;--red:#ff6271;--tint:#391d26;--green:#82dbb0;--mint:#14342a;--gold:#f3c87f;--sand:#362919}
+:root{--bg:#f7f7f8;--paper:#fff;--text:#17181c;--muted:#646875;--line:#e6e6ea;--accent:#3979b9;--red:var(--accent);--tint:color-mix(in srgb,var(--accent) 9%,var(--paper));--danger:#bd2638;--green:#147657;--mint:#eaf8f2;--gold:#95601c;--sand:#fff6e5;--ease:cubic-bezier(.2,.75,.25,1)}
+:root.dark{color-scheme:dark;--bg:#101114;--paper:#191a1f;--text:#f6f6f7;--muted:#afb2bf;--line:#303139;--tint:color-mix(in srgb,var(--accent) 22%,var(--paper));--danger:#ff8793;--green:#82dbb0;--mint:#14342a;--gold:#f3c87f;--sand:#362919}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif}
 h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.04em;line-height:1.3}h1{font-size:28px}h2{font-size:23px}h3{font-size:15px;margin:24px 0 10px}
 p,small,a,#total{color:var(--muted)}small{font-size:12px}a{text-decoration:none}
@@ -9,7 +9,7 @@ input,textarea,select,button{font:inherit;color:inherit;border:1px solid var(--l
 button,a{cursor:pointer;transition:background .16s,color .16s,transform .16s var(--ease),border-color .16s}
 button{white-space:nowrap;font-weight:550}button:disabled{opacity:.48;cursor:default}
 button:active:not(:disabled){transform:scale(.97)}:focus-visible{outline:3px solid color-mix(in srgb,var(--red) 35%,transparent);outline-offset:2px}
-.primary{background:#e5162c;color:white;border:0;border-radius:30px;padding:12px 20px}
+.primary{background:var(--accent);color:white;border:0;border-radius:30px;padding:12px 20px}
 #login{min-height:90vh;display:grid;place-content:center;justify-items:center;gap:15px;color:var(--muted)}
 #login:before{content:"";width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:turn .8s linear infinite}
 #login:has(button:not([hidden])):before{display:none}
@@ -38,7 +38,7 @@ main form{padding:28px;max-width:680px;margin:auto}form h2,form p,form label{dis
 label{font-weight:600}label :is(input:not([type=checkbox]),textarea,select){display:block;width:100%;margin-top:6px;font-weight:400}
 input[type=checkbox]{accent-color:var(--red)}.pair label{flex:1;min-width:0}
 #fresh,#msg:not(:empty),#error:not(:empty){padding:14px;background:var(--mint);color:var(--green);border-radius:14px;margin:0 0 16px;overflow-wrap:anywhere}
-#msg[data-error],#error:not(:empty){color:var(--red);background:var(--tint)}
+#msg[data-error],#error:not(:empty){color:var(--danger);background:color-mix(in srgb,var(--danger) 9%,var(--paper))}
 #newcode{width:100%;margin:8px 0;font-family:monospace}
 #people div,#pending div{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 #accounts button{margin-bottom:10px}
@@ -47,7 +47,7 @@ dialog::backdrop{background:#13141b52;backdrop-filter:blur(3px)}body:has(dialog[
 #editor{padding:0 24px}#editor header,#editor footer{position:sticky;background:var(--paper);padding:16px 0;z-index:1}
 #editor header{top:0;border-bottom:1px solid var(--line)}#editor footer{bottom:0;border-top:1px solid var(--line);padding-bottom:max(16px,env(safe-area-inset-bottom))}
 #cancel{border-radius:50%;font-size:20px;width:38px;height:38px;padding:0}#submit{width:100%}
-@media(hover:hover){button:not(:disabled):not(.primary):not(.active):hover{color:var(--red);background:var(--tint)}.primary:hover{background:#c40c22}a:hover{color:var(--red)}#stats button:hover{transform:translateY(-2px)}}
+@media(hover:hover){button:not(:disabled):not(.primary):not(.active):hover{color:var(--red);background:var(--tint)}.primary:hover{background:color-mix(in srgb,var(--accent) 85%,#000)}a:hover{color:var(--red)}#stats button:hover{transform:translateY(-2px)}}
 @keyframes turn{to{transform:rotate(360deg)}}@keyframes enter{from{opacity:0;transform:translateY(5px)}}@keyframes slide{from{transform:translateX(100%)}}@keyframes shade{from{opacity:0}}
 @media(prefers-reduced-motion:no-preference){main>form,main>section,#msg:not(:empty){animation:enter .22s var(--ease)}dialog[open]{animation:slide .28s var(--ease)}dialog[open]::backdrop{animation:shade .22s}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -68,7 +68,7 @@ dialog::backdrop{background:#13141b52;backdrop-filter:blur(3px)}body:has(dialog[
 .bulk-bar{margin:0 0 12px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
 .bulk-bar span{flex:1;min-width:145px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 .bulk-bar button,.choice-group button{padding:7px 11px;font-size:13px;border-radius:9px;white-space:normal}
-.bulk-danger{color:var(--red);border-color:var(--red)}
+.bulk-danger{color:var(--danger);border-color:var(--danger)}
 .choice-group{margin-top:6px;min-width:0}.bar .choice-group{margin:0;flex:0 1 auto;max-width:100%}
 .choice-group button[aria-pressed=true]{color:var(--red);background:var(--tint);border-color:var(--red)}
 .row>input[type=checkbox]{flex:none;width:18px;height:18px;margin:0;cursor:pointer}
