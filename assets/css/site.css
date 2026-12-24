@@ -121,7 +121,7 @@ button{font-synthesis:none}
 .post-list[aria-busy="true"],.notice-list[aria-busy="true"]{min-height:210px;overflow:hidden}
 .post-list[aria-busy="true"]>*:first-child,.notice-list[aria-busy="true"]>*:first-child{min-height:82px;display:flex;align-items:center;padding:20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(100deg,var(--soft) 20%,color-mix(in srgb,var(--card) 72%,var(--soft)) 38%,var(--soft) 56%);background-size:240% 100%;animation:everaSkeleton 1.25s ease-in-out infinite;color:var(--muted)}
 @keyframes everaSkeleton{to{background-position-x:-160%}}
-@view-transition{navigation:auto}
+
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.12s;animation-timing-function:ease-out}
 
 /* Shared navigation/runtime UI */
