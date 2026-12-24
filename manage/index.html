@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>做题本管理</title>
-<link rel="stylesheet" href="desk.css?v=16">
+<link rel="stylesheet" href="desk.css?v=19">
 <body><div id="login" role="status"><span>正在核对管理权限…</span><button hidden id="retry">重试</button></div><div id="workspace" hidden><aside><a class="brand" href="/"><svg class="theme-logo" width="36" height="36" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="225" fill="var(--accent,#3979b9)"/><path d="M294 287h435M294 512h302M294 737h435" stroke="white" stroke-width="138" stroke-linecap="round"/></svg><span>做题本<small>资料管理</small></span></a><nav aria-label="管理导航"><button data-page="books" class="active"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7l2 2h9v13H3z M3 10h18"/></svg>题本管理</button><button data-page="styleForm"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h5m4 0h7M4 17h9m4 0h3M9 4v6h4V4zM13 14v6h4v-6z"/></svg>前端设置</button><button data-page="accounts" id="role"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6q0 6-8 9-8-3-8-9V6z M9 12l2 2 4-4"/></svg>账号权限</button></nav><div class="bottom"><a href="/">资料库 ↗</a><a href="/account/">改密码</a><button id="exit">退出登录</button></div></aside>
 <main><div id="msg" role="status"></div>
 
@@ -34,4 +34,4 @@
 <section>资料链接（最多 12 条）<input name="url" type="hidden"><div id="links"></div><button id="plus" type="button">＋ 添加网盘或自定义链接</button></section>
 <div class="pair"><label><input type="checkbox" name="pinned"> 首页置顶</label><label>置顶优先级<input type="number" name="priority" min="0" max="999" required value="0"></label></div>
 <p>数字越大越靠前，同级按发布时间倒序。草稿和下架题本仅后台可见。</p><div id="error" role="alert"></div><footer><button id="submit" class="primary">保存题本</button></footer></form></dialog>
-<script type="module" src="desk.js?v=18"></script></body></html>
+<script type="module" src="desk.js?v=19"></script></body></html>

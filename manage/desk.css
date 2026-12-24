@@ -23,7 +23,7 @@ nav .active{background:var(--tint);color:var(--red);font-weight:700}
 #exit{color:var(--muted);padding:7px;border:none}
 main{margin-left:228px;max-width:1490px;padding:40px clamp(22px,4vw,72px)}
 header,#people div,#pending div{justify-content:space-between}header{margin-bottom:22px}
-#stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 22px}
+#stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0 0 22px}
 #stats button,#rows,main form{border-radius:18px;border:1px solid var(--line);background:var(--paper)}
 #stats button{text-align:left;padding:16px 20px;color:var(--muted);font-size:13px;position:relative}
 #stats b{display:block;font-size:27px;font-variant-numeric:tabular-nums;color:var(--text);margin-top:4px}
@@ -86,3 +86,5 @@ dialog::backdrop{background:#13141b52;backdrop-filter:blur(3px)}body:has(dialog[
 #requests,#people{overflow-wrap:anywhere}
 #people div{flex-wrap:wrap}
 nav button[hidden]{display:none!important}
+
+.actions .bulk-danger{color:#b63242}.actions{flex-wrap:wrap}.bulk-bar{flex-wrap:wrap}

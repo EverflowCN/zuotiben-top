@@ -152,7 +152,7 @@ button,.icon-btn,.primary-link,.ghost-link,.small-btn,.checkin-tab{touch-action:
   .course-table th,.course-table td{padding:10px;font-size:12px}
   .course-table th{font-size:10px}
   .footer-inner{display:flex;flex-direction:column;gap:4px}
-  .evera-toast-stack{bottom:calc(16px + env(safe-area-inset-bottom))}
+  .ztb-toast-stack{bottom:calc(16px + env(safe-area-inset-bottom))}
 }
 
 /* Phone: table becomes native-feeling course cards instead of horizontal scrolling */

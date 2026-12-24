@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>做题本 · AI 聊天</title><link rel="stylesheet" href="chat.css"></head>
+<body><aside id="rail"><div class="line"><strong>我的对话</strong><button id="hide">收起</button></div>
+<button id="new" class="primary">＋ 新建对话</button>
+<input type="search" id="query" placeholder="搜索对话" aria-label="搜索对话">
+<div class="line"><button id="bulk">批量管理</button><button id="bin">回收箱</button></div>
+<div id="tools" hidden><button id="all">全选</button><button id="invert">反选</button><button id="move">删除</button><button id="old">清理旧版历史</button><button id="aged">清理 30 天前</button><button id="purge">彻底删除所选</button></div>
+<div id="list"></div><div class="line"><button id="import">导入旧对话</button><button id="out">导出对话</button></div><input type="file" accept=".json,.md,.txt" multiple hidden id="file"></aside>
+<main><header><button id="show">☰ 历史</button><strong id="title">新对话</strong><button id="config">模型设置</button></header>
+<section id="messages"></section><div id="notice" role="status"></div>
+<form id="composer"><textarea rows="2" placeholder="输入题目或问题…" aria-label="输入问题" required></textarea><button class="primary">发送</button></form>
+<small>对话保存在本机浏览器 · AI 回答请核对原题</small></main>
+<dialog><form id="settings"><h3>模型设置</h3><p>使用兼容 Chat Completions 的服务。发送时，当前对话和密钥只会发往下方地址，请核对服务商。密钥只在当前页面有效。</p>
+<label>接口完整地址<input type="url" id="endpoint" required placeholder="https://…/v1/chat/completions"></label>
+<label>模型名称<input id="model" required placeholder="输入模型标识"></label>
+<label>API 密钥<input type="password" autocomplete="off" id="key" required></label>
+<div class="line"><button type="button" id="cancel">取消</button><button class="primary">使用此模型</button></div></form></dialog>
+<script type="module" src="chat.js"></script></body></html>

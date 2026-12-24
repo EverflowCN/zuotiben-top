@@ -31,7 +31,7 @@ article button+button{background:#fff6e7;color:#945e0c}
 <button id="open" aria-haspopup="dialog">${icon('M12 3Q12 12 3 12Q12 12 12 21Q12 12 21 12Q12 12 12 3M19 2v5M16.5 4.5h5')}搜题本 · AI</button>
 <dialog aria-label="做题本助手"><nav>
 <button id="local" aria-pressed="true">搜题本</button><button id="ai" aria-pressed="false">AI 聊天</button>
-<a id="pop" href="https://evera.top/chat-next/" target="_blank" rel="noopener noreferrer" aria-label="新窗口打开 AI 聊天" title="新窗口打开 AI 聊天">${icon('M14 4h6v6M20 4L9 15M10 5H4v15h15v-6')}</a>
+<a id="pop" href="/chat/" target="_blank" rel="noopener noreferrer" aria-label="新窗口打开 AI 聊天" title="新窗口打开 AI 聊天">${icon('M14 4h6v6M20 4L9 15M10 5H4v15h15v-6')}</a>
 <button id="size" aria-label="全屏"></button><button id="close" aria-label="关闭">${icon('M6 6l12 12M6 18L18 6')}</button></nav>
 <section id="search"><input type="search" placeholder="输入书名、老师或科目，如 张宇 36讲" aria-label="搜索两届做题本" autocomplete="off"><div id="status" role="status"></div><div id="list"></div></section>
 <iframe hidden title="AI 聊天" referrerpolicy="no-referrer"></iframe></dialog>`;

@@ -152,17 +152,17 @@ function page(id){
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
 function node(parent,tag,value,cls=''){const e=document.createElement(tag);e.textContent=value;e.className=cls;parent.append(e);return e}
 function button(parent,title,handler,cls=''){const e=node(parent,'button',title,cls);e.onclick=handler;return e}
-function match(b,k){return !k||(k==='pin'?b.pinned:b.state===k)}
+function match(b,k){return b.deleted_at?k==='trash':!k||(k==='pin'?b.pinned:b.state===k)}
 function render(){
  const q=$('query').value.toLowerCase().trim(),yr=$('cohort').value,cat=$('category').value;
  const pool=records.filter(b=>(!yr||b.year==yr)&&(!cat||cat===b.category)&&[b.name,b.category,b.type,b.jieshao].join(' ').toLowerCase().includes(q));
  if(!$('stats').childElementCount){
- for(const [k,v] of Object.entries({'':'全部',...labels,pin:'置顶'})){
+ for(const [k,v] of Object.entries({'':'全部',...labels,pin:'置顶',trash:'回收箱'})){
  const btn=button($('stats'),v,()=>{filter=k;num=1;render()},filter===k?'chosen':'');
  btn.dataset.filter=k;node(btn,'b','')
  }}
- const counts={'':pool.length,pin:0,live:0,draft:0,offline:0};
- for(const r of pool){counts[r.state]++;if(r.pinned)counts.pin++}
+ const counts={trash:0,'':0,pin:0,live:0,draft:0,offline:0};
+ for(const r of pool){if(r.deleted_at){counts.trash++;continue}counts[""]++;counts[r.state]++;if(r.pinned)counts.pin++}
  for(const btn of $('stats').children){
  const k=btn.dataset.filter;btn.lastElementChild.textContent=counts[k];btn.classList.toggle('chosen',filter===k);btn.setAttribute('aria-pressed',String(filter===k))
  }
@@ -179,10 +179,12 @@ function render(){
  const pick=document.createElement('input');pick.type='checkbox';pick.checked=checked.has(b.id);pick.setAttribute('aria-label','选择 '+b.name);pick.onchange=()=>{if(pick.checked)checked.add(b.id);else checked.delete(b.id);updateBulk()};row.prepend(pick);
  if(b.pinned)node(name,'span','置顶 '+b.priority,'pin');name.append(b.name);
  node(info,'small',[b.year===2026?savedStyle.new_label:savedStyle.old_label,b.category||'未分类',b.type,b.url?'有链接':'',b.created_at.slice(0,10)].filter(Boolean).join(' · '));
- node(row,'em',labels[b.state],b.state);
+ node(row,'em',b.deleted_at?'已删除':labels[b.state],b.state);
  const bar=node(row,'div','','actions');
+ if(b.deleted_at){node(info,'small','删除于 '+new Date(b.deleted_at).toLocaleDateString());button(bar,'恢复',()=>moveBooks([b],true));continue}
  button(bar,'编辑',()=>edit(b));
  button(bar,b.pinned?'取消置顶':'置顶',()=>sync({...b,pinned:!b.pinned}));
+ button(bar,'删除',()=>moveBooks([b],false),'bulk-danger');
  const action=b.state==='live'?'下架':'上架';
  button(bar,action,()=>{if(confirm('确认'+action+'《'+b.name+'》？'))sync({...b,state:b.state==='live'?'offline':'live'})})
  }
@@ -234,7 +236,19 @@ const invertBtn=button(bulkBar,'反选',()=>{visibleMatches.forEach(b=>checked.h
 const clearBtn=button(bulkBar,'取消选择',()=>{checked.clear();render()});
 const offlineBtn=button(bulkBar,'一键下架',()=>bulkState('offline'),'bulk-danger');
 const liveBtn=button(bulkBar,'批量上架',()=>bulkState('live'));
-function updateBulk(){bulkCount.textContent='已选 '+checked.size+' / '+visibleMatches.length+'（全部筛选结果）';allBtn.disabled=busy||!visibleMatches.length;invertBtn.disabled=allBtn.disabled;clearBtn.disabled=busy||!checked.size;offlineBtn.disabled=busy||!visibleMatches.some(b=>checked.has(b.id)&&b.state!=='offline');liveBtn.disabled=busy||!visibleMatches.some(b=>checked.has(b.id)&&b.state!=='live')}
+const trashBtn=button(bulkBar,'批量删除',()=>moveBooks(visibleMatches.filter(b=>checked.has(b.id)),filter==='trash'),'bulk-danger');
+async function moveBooks(rows,restore){
+ if(busy||!rows.length)return;
+ const action=restore?'恢复':'移入回收箱';
+ if(!confirm((restore?'从回收箱恢复':'移入回收箱')+' '+rows.length+' 份题本？'+(restore?'恢复后不会自动上架。':'已上架题本将立即下架，可在回收箱恢复。')))return;
+ busy=true;updateBulk();$('books').inert=true;
+ try{
+ records=await api('/rest/v1/rpc/ztb_books',{op:restore?'restore':'trash',args:{items:rows.map(({id,rev})=>({id,rev}))}},token);
+ checked.clear();options();render();message('已'+action+' '+rows.length+' 份题本。')
+ }catch(e){if(!expired(e))message(e.message==='409'?'题本有更新，请刷新后重试。':'操作未确认，请刷新核对。',true)}
+ finally{busy=false;$('books').inert=false;updateBulk()}
+}
+function updateBulk(){const trash=filter==='trash';offlineBtn.hidden=liveBtn.hidden=trash;trashBtn.textContent=trash?'批量恢复':'批量删除';trashBtn.disabled=busy||!checked.size;bulkCount.textContent='已选 '+checked.size+' / '+visibleMatches.length+'（全部筛选结果）';allBtn.disabled=busy||!visibleMatches.length;invertBtn.disabled=allBtn.disabled;clearBtn.disabled=busy||!checked.size;offlineBtn.disabled=busy||!visibleMatches.some(b=>checked.has(b.id)&&b.state!=='offline');liveBtn.disabled=busy||!visibleMatches.some(b=>checked.has(b.id)&&b.state!=='live')}
 async function bulkState(state){
  if(busy||leaving)return;const ids=visibleMatches.filter(b=>checked.has(b.id)&&b.state!==state).map(b=>b.id);if(!ids.length||!confirm('确认'+(state==='offline'?'下架':'公开上架')+' '+ids.length+' 份题本？操作范围包含筛选结果的所有分页。'))return;
  busy=true;updateBulk();$('rows').inert=true;$('refresh').disabled=true;$('add').disabled=true;let done=0,failed=false;
