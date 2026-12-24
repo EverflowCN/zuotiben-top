@@ -1,4 +1,4 @@
-import {editor} from '../assets/links.js';
+import {editor} from '../assets/links.js?v=18';
 import {clear,renew} from '../assets/session.js';
 const links=editor(document.getElementById('links'),document.getElementById('plus'));
 async function api(path,body,t){

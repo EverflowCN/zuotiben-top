@@ -83,7 +83,7 @@
   };
 })();
 </script>
-  <script type="module" src="assets/index.js?v=20261224-16"></script>
+  <script type="module" src="assets/index.js?v=20261224-18"></script>
 <script>if(location.hash==='#/admin')location.replace('/manage/')</script>
 <script type="module" src="assets/theme.js?v=16"></script>
 <style>
@@ -96,21 +96,10 @@ html[data-density=compact] .resource-card{padding:9px}
 #root,#root button,#root input,#root .resource-card{font-family:var(--site-font,system-ui)}
 #root button span:empty{display:none}#root button span{overflow-wrap:anywhere}
 #root footer{overflow-wrap:anywhere}
+.resource-card div{min-width:0}.card-links{margin-top:10px;font-size:13px}.card-links a{padding:7px 10px;border:1px solid #d4e3f4;border-radius:9px;color:var(--accent);font-weight:600;overflow-wrap:anywhere}.card-links button{font-weight:600}.card-links a:hover,.card-links button:hover{filter:brightness(.93)}.card-links input{font-size:16px}
 </style></head>
 <body>
   <p hidden id="catalog-error" style="padding:16px;text-align:center">资料加载失败，请刷新重试。</p><div id="root"></div>
   <noscript>请启用 JavaScript 以浏览此页面。</noscript>
-  <script type="module" src="assets/assistant.js?v=16"></script>
-<script type="module">
-import {controls} from '/assets/links.js';
-const dialog=document.createElement('dialog');
-dialog.style.cssText='width:min(440px,92vw);padding:20px;border:none;border-radius:18px;max-height:80dvh;overflow:auto';
-document.body.append(dialog);
-document.addEventListener('click',e=>{
- const a=e.target.closest('a.download');if(!a||e.ctrlKey||e.metaKey)return;
- e.preventDefault();e.stopPropagation();
- const close=document.createElement('button');close.textContent='关闭';close.style.float='right';close.onclick=()=>dialog.close();
- dialog.replaceChildren(close,'选择网盘或复制链接');controls(dialog,a.href);dialog.showModal()
-},true)
-</script></body>
-</html>
+  <script type="module" src="assets/assistant.js?v=18"></script>
+</body></html>
