@@ -77,3 +77,12 @@ dialog::backdrop{background:#13141b52;backdrop-filter:blur(3px)}body:has(dialog[
 
 .theme-logo{flex:none}.style-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.choice-group button[data-swatch]{display:inline-flex;align-items:center;gap:7px}.choice-group button[data-swatch]:before{content:"";width:14px;height:14px;border-radius:50%;background:var(--swatch)}[data-swatch=ink]{--swatch:#3979b9}[data-swatch=blue]{--swatch:#2554ae}[data-swatch=jade]{--swatch:#176554}[data-swatch=plum]{--swatch:#704887}
 @media(max-width:430px){.brand .theme-logo{width:26px;height:26px}.style-actions button{flex:1}}
+.ui-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+.ui-grid label{min-width:0;margin:0}
+#sample{padding:18px;border-radius:14px;background:var(--bg);margin:18px 0;overflow-wrap:anywhere;color:var(--accent)}
+#accounts .scope{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;overflow-wrap:anywhere}
+#accounts .scope label{display:inline-flex;align-items:center;gap:5px;margin:0}
+#accounts .scope input{width:18px;height:18px;margin:0}
+#requests,#people{overflow-wrap:anywhere}
+#people div{flex-wrap:wrap}
+nav button[hidden]{display:none!important}

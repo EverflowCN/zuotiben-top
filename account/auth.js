@@ -3,7 +3,7 @@ import {base,apikey} from '/assets/connection.js'
 const d=k=>document.querySelector('[data-'+k+']'),id=k=>document.getElementById(k),val=k=>d(k).value;
 const admin=new URLSearchParams(location.search).has('manage'),key='ztb-access',pending={};
 let token=sessionStorage.getItem(key),email='',recovery='',busy=false;
-if(admin){id('heading').textContent='做题本管理';id('intro').textContent='请先注册或登录，管理权限由站长审批。'}
+if(admin){id('heading').textContent='做题本管理';id('intro').textContent='任何人都可以注册。进入后台需要站长授权。'}
 function view(mode){
  for(const k of ['auth-guest','auth-signed'])d(k).hidden=mode!==k;
  id('inviteBox').hidden=!admin||mode==='password-recovery';id('redeem').hidden=mode!=='auth-signed';
@@ -18,8 +18,8 @@ async function request(path,data,bearer,method='POST',retry=false){
  clear();view('auth-guest');throw Error('登录已过期，请重新登录。')
  }
  if(r.status===403&&path.includes('ztb_manage')){
- id('panel').hidden=true;id('apply').hidden=false;d('user-role').textContent='普通账号';
- throw Error('登录成功，暂无管理权限。可提交申请，站长批准后重新检查权限。')
+ id('noAccess').hidden=false;id('panel').hidden=true;id('apply').hidden=false;d('user-role').textContent='普通账号';
+ throw Error('登录成功，当前为普通账号。')
  }
  if(!r.ok){const err=await r.json().catch(()=>({}));throw new Error(r.status===429?'请求过于频繁，请稍后再试。':err.error_code==='invalid_credentials'?'账号或密码不正确。':err.error_code==='email_not_confirmed'?'请先完成邮箱验证。':path.endsWith('/verify')?'验证码错误或已过期，请重新获取。':path.includes('ztb_manage')?'权限服务暂不可用，请重新检查。':'操作未完成，请核对邮箱、密码或稍后重试。')}
  return r.status===204?{}:r.json()
@@ -36,7 +36,7 @@ function bind(name,fn){
 async function permission(){
  const code=id('invite').value.trim();
  const info=await request('/rest/v1/rpc/ztb_manage',{op:'read',args:code?{code}:{}},token);
- id('apply').hidden=true;id('invite').value='';d('user-role').textContent=info.owner?'站长':'管理员';id('panel').hidden=false;
+ id('noAccess').hidden=true;id('apply').hidden=true;id('invite').value='';d('user-role').textContent=info.owner?'站长':'管理员';id('panel').hidden=false;
  if(admin&&!new URLSearchParams(location.search).has('denied'))location.replace('/manage/')
 }
 bind('#check',permission);

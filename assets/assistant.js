@@ -1,4 +1,5 @@
 import {controls} from './links.js';
+import {readSite,subscribeSite} from './theme.js?v=16';
 const host=document.createElement('aside');
 document.body.append(host);
 const root=host.attachShadow({mode:'open'});
@@ -76,7 +77,7 @@ function render(){
  list.replaceChildren();list.scrollTop=0;
  if(!loaded)return;
  const found=find(input.value,rows);
- status.textContent='本地搜索 · 27 届和 26 届 · '+found.length+' 份匹配';
+ status.textContent='本地搜索 · '+readSite().new_label+'和'+readSite().old_label+' · '+found.length+' 份匹配';
  if(!input.value.trim())for(const word of ['张宇 36讲','660','王道','数学真题']){
  el(list,'button',word).onclick=()=>{input.value=word;render()}
  }
@@ -90,6 +91,6 @@ function render(){
 }
 async function load(){
  status.textContent='正在读取本地资料…';list.replaceChildren();
- try{const data=await (await import('./catalog.js?v=4')).catalog();rows=data.map(r=>{const year=r.year===2026?'27 届':'26 届';return {...r,year,title:norm(r.name),key:norm([year,r.year+'年',r.name,r.category,r.type,r.jieshao].join(' '))}});loaded=true;render()}catch{status.textContent='资料加载失败，请检查网络。';el(list,'button','重新加载').onclick=load}
+ try{const data=await (await import('./catalog.js?v=4')).catalog();rows=data.map(r=>{const year=r.year===2026?readSite().new_label:readSite().old_label;return {...r,year,title:norm(r.name),key:norm([year,(r.year===2026?readSite().new_year:readSite().old_year)+'年',r.name,r.category,r.type,r.jieshao].join(' '))}});loaded=true;render()}catch{status.textContent='资料加载失败，请检查网络。';el(list,'button','重新加载').onclick=load}
 }
-input.oninput=render;
+input.oninput=render;subscribeSite(()=>{if(loaded)load()});

@@ -14,12 +14,31 @@ async function applicants(){
  box.replaceChildren();if(!rows.length)box.textContent='暂无申请';
  for(const {email,uid} of rows){
  const row=node(box,'div',email);
- button(row,'批准',()=>{if(confirm('授予 '+email+' 做题本管理权限？'))run('grant',{email,expected_uid:uid})}).type='button';
+ const grant=scopes(row);button(row,'批准',()=>grant('grant',{email,expected_uid:uid})).type='button';
  button(row,'忽略',async()=>{try{await api('/rest/v1/rpc/ztb_access',{action:'dismiss',subject:uid},token);row.remove()}catch{message('处理失败，请刷新重试。',true)}}).type='button'
  }
  }catch{box.textContent='申请列表读取失败，请刷新重试。'}
 }
-import {api as post,paint} from '../assets/theme.js';
+import {api as post,paint,defaults} from '../assets/theme.js?v=16';
+function scopes(row,acc={}){
+ const group=node(row,'span','','scope');
+ const boxes=['题本管理','前端设置'].map((text,i)=>{
+ const label=node(group,'label',''),box=node(label,'input','');box.type='checkbox';
+ box.checked=i?!!acc.can_style:acc.can_books!==false;label.append(text);return box
+ });
+ return (op,args)=>{
+ const [can_books,can_style]=boxes.map(box=>box.checked);
+ if(!can_books&&!can_style){message('请至少选择一项权限。取消全部权限请使用撤销。',true);return}
+ if(confirm('确认授予 '+(acc.email||args.email)+' '+[can_books?'题本管理':'',can_style?'前端设置':''].filter(Boolean).join('、')+' 权限？'))run(op,{...args,can_books,can_style})
+ }
+}
+function preview(){
+ const f=Object.fromEntries(new FormData($('styleForm'))),box=$('sample');
+ box.textContent=f.site_title+' · '+f.new_label+' '+f.badge+' / '+f.old_label+' '+f.old_note+' · 搜索 '+f.new_year+' 年资料…';
+ box.style.fontFamily={system:'system-ui',sans:'Microsoft YaHei,sans-serif',serif:'SimSun,serif',kai:'KaiTi,serif'}[f.font_name];
+ box.style.fontSize=f.font_size+'px'
+}
+
 const $=s=>document.getElementById(s),msg=$('msg');
 const shell=$('workspace'),gate=$('login'),key='ztb-access';
 let token=sessionStorage.getItem(key);
@@ -48,10 +67,20 @@ document.documentElement.classList.toggle('dark',localStorage.getItem('ztb-theme
 function display(data){
  if(leaving)return;
  $('role').hidden=!data.owner;if(data.owner)applicants();
- if(shell.hidden){gate.hidden=true;shell.hidden=false;page('books');sync()}
+ const books=data.owner||data.can_books===true,style=data.owner||data.can_style===true;
+ document.querySelector('[data-page="books"]').hidden=!books;
+ document.querySelector('[data-page="styleForm"]').hidden=!style;
+ if(!books){records=[];$('rows').replaceChildren();if($('drawer').open)$('drawer').close()}
+ if(shell.hidden||(!books&&current==='books')||(!style&&current==='styleForm')||(!data.owner&&current==='accounts')){
+ gate.hidden=true;shell.hidden=false;current='';page(books?'books':'styleForm');if(books)sync()
+ }
+ data.style={...defaults,...data.style};
+ for(const opt of document.querySelectorAll('#cohort option,[name=year] option')){
+ if(['2025','2026'].includes(opt.value))opt.textContent=opt.value==='2026'?data.style.new_label:data.style.old_label
+ }
  savedStyle={...data.style};paint(savedStyle);
  for(const [k,v] of Object.entries(data.style))$('styleForm').elements.namedItem(k).value=v;
- refreshAllChoices();
+ refreshAllChoices();preview();
  $('pending').replaceChildren();
  if(!data.invitations?.length)$('pending').textContent='暂无待激活邀请';
  for(const {email,hint,expires} of data.invitations||[]){
@@ -63,7 +92,7 @@ function display(data){
  for(const acc of data.accounts||[]){
  const row=document.createElement('div'),btn=document.createElement('button');
  const label=acc.email.replace(/@admin\.zuotiben\.invalid$/,'');row.textContent=label===acc.email?label:label+' · 用户名登录';btn.type='button';btn.textContent='撤销';
- btn.onclick=()=>{if(confirm('撤销 '+label+' 的管理权限？'))run('revoke',{uid:acc.uid})};row.append(btn);$('people').append(row);
+ btn.onclick=()=>{if(confirm('撤销 '+label+' 的管理权限？'))run('revoke',{uid:acc.uid})};const save=scopes(row,acc);button(row,'保存权限',()=>save('scopes',{uid:acc.uid})).type='button';row.append(btn);$('people').append(row);
  }
 }
 async function run(op,args){if(working||leaving)return;
@@ -96,11 +125,13 @@ async function run(op,args){if(working||leaving)return;
  const errors={'409':op==='create'?'用户名已被使用，请换一个。':'邮箱已注册或已有邀请，请检查下方列表。','429':'发送过于频繁，请稍后再试。','422':op==='create'?'建号失败，请检查用户名和密码强度。':'邀请邮件发送失败，请核对邮箱。','502':'账号可能已建好，但授权未确认，请刷新后核对。'};
  message(errors[e.message]||'未能确认结果，请先刷新管理员列表再重试。',true);return
  }
- if(origin===current)message(op==='issue'?'生成失败，请检查邮箱是否已授权。':op==='grant'?'授权失败，请确认账号已验证。':'操作失败，请稍后重试。',true)
+ if(origin===current)message(op==='style'?'保存失败，请检查年份和文字长度。':op==='issue'?'生成失败，请检查邮箱是否已授权。':op==='grant'?'授权失败，请确认账号已验证。':'操作失败，请稍后重试。',true)
  }finally{working=false;$('accounts').inert=false;$('styleForm').inert=false}
 }
+const manualGrant=scopes($('mail').querySelector('label').parentElement);$('mail').querySelector('label').after($('mail').querySelector('.scope'));
 for(const [id,op] of [['styleForm','style'],['accounts','grant']]){
- $(id).onsubmit=async e=>{e.preventDefault();if(op==="grant"&&!confirm("确认授予 "+$(id).elements.email.value+" 管理权限？"))return;const btn=e.submitter;if(btn)btn.disabled=true;await run(op,Object.fromEntries(new FormData($(id))));if(btn)btn.disabled=false}
+ $(id).onsubmit=async e=>{e.preventDefault();if(op==='grant')return manualGrant('grant',{email:$(id).elements.email.value.trim()});
+ if($(id).elements.new_year.value===$(id).elements.old_year.value){message('两组资料年份不能相同。',true);return}const btn=e.submitter;if(btn)btn.disabled=true;await run(op,Object.fromEntries(new FormData($(id))));if(btn)btn.disabled=false}
 }
 $('exit').onclick=async()=>{
  leaving=true;conceal();clear();
@@ -112,8 +143,8 @@ let records=[],filter='',num=1,selected=null,busy=false;
 const checked=new Set();let visibleMatches=[];
 const labels={live:'已上架',draft:'草稿',offline:'已下架'},fields=$('editor').elements;
 function page(id){
- if((working&&current)||current===id)return;
- if(current==='styleForm'&&savedStyle){paint(savedStyle);for(const [k,v] of Object.entries(savedStyle))$('styleForm').elements.namedItem(k).value=v;refreshAllChoices()}
+ if(document.querySelector('[data-page="'+id+'"]')?.hidden||(working&&current)||current===id)return;
+ if(current==='styleForm'&&savedStyle){paint(savedStyle);for(const [k,v] of Object.entries(savedStyle))$('styleForm').elements.namedItem(k).value=v;refreshAllChoices();preview()}
  current=id;clearCode();resetDirect();if(id==='accounts')method(false);
  for(const b of document.querySelectorAll('nav button')){const on=b.dataset.page===id;$(b.dataset.page).hidden=!on;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}
  message()
@@ -147,7 +178,7 @@ function render(){
  row.dataset.id=b.id;
  const pick=document.createElement('input');pick.type='checkbox';pick.checked=checked.has(b.id);pick.setAttribute('aria-label','选择 '+b.name);pick.onchange=()=>{if(pick.checked)checked.add(b.id);else checked.delete(b.id);updateBulk()};row.prepend(pick);
  if(b.pinned)node(name,'span','置顶 '+b.priority,'pin');name.append(b.name);
- node(info,'small',[b.year===2026?'27 届':'26 届',b.category||'未分类',b.type,b.url?'有链接':'',b.created_at.slice(0,10)].filter(Boolean).join(' · '));
+ node(info,'small',[b.year===2026?savedStyle.new_label:savedStyle.old_label,b.category||'未分类',b.type,b.url?'有链接':'',b.created_at.slice(0,10)].filter(Boolean).join(' · '));
  node(row,'em',labels[b.state],b.state);
  const bar=node(row,'div','','actions');
  button(bar,'编辑',()=>edit(b));
@@ -212,8 +243,9 @@ async function bulkState(state){
  }catch(e){failed=true;if(expired(e))return;try{records=await api('/rest/v1/rpc/ztb_books',{op:'list',args:{}},token)}catch{}}
  finally{busy=false;$('rows').inert=false;$('refresh').disabled=false;$('add').disabled=false;if(!leaving){options();render();message(failed?'已确认 '+done+' / '+ids.length+' 份，操作中断，请刷新核对后重试。':'已处理 '+done+' 份题本。',failed)}}
 }
+$('styleForm').addEventListener('input',preview);$('styleForm').addEventListener('change',preview);
 $('styleForm').addEventListener('change',()=>paint(Object.fromEntries(new FormData($('styleForm')))));
-$('resetStyle').onclick=()=>{if(!savedStyle||working)return;for(const [k,v] of Object.entries(savedStyle))$('styleForm').elements.namedItem(k).value=v;refreshAllChoices();paint(savedStyle)};
+$('resetStyle').onclick=()=>{if(!savedStyle||working)return;for(const [k,v] of Object.entries(savedStyle))$('styleForm').elements.namedItem(k).value=v;refreshAllChoices();preview();paint(savedStyle)};
 const choiceGroups=new Map();
 function refreshChoices(select){const group=choiceGroups.get(select);if(!group)return;group.replaceChildren();for(const opt of select.options){const b=button(group,opt.textContent,()=>{select.value=opt.value;refreshChoices(select);select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}))});b.type='button';if(select.name==='theme'){b.dataset.swatch=opt.value}b.disabled=opt.disabled;b.setAttribute('aria-pressed',String(select.value===opt.value))}}
 function refreshAllChoices(){for(const select of choiceGroups.keys())refreshChoices(select)}

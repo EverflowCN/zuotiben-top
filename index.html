@@ -83,9 +83,9 @@
   };
 })();
 </script>
-  <script type="module" src="assets/index.js?v=20261223-4"></script>
+  <script type="module" src="assets/index.js?v=20261224-16"></script>
 <script>if(location.hash==='#/admin')location.replace('/manage/')</script>
-<script type="module" src="assets/theme.js?v=10"></script>
+<script type="module" src="assets/theme.js?v=16"></script>
 <style>
 .resource-page button.bg-gray-900,.resource-page button.bg-gray-800,.resource-page .bg-slate-900,.resource-page .bg-slate-950{background-color:var(--accent,#3979b9)}
 .download{color:var(--accent,#3979b9);font-size:13px;font-weight:600;display:inline-block;margin-top:8px}.pinned{background:#fff3db;color:#995c0a;padding:2px 6px;border-radius:6px;margin-right:7px;font-size:12px}.resource-card strong{color:var(--accent,#3979b9)}
@@ -93,11 +93,14 @@
 @media(min-width:1080px){.resource-grid{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}}
 html[data-density=compact] .resource-grid{gap:6px}
 html[data-density=compact] .resource-card{padding:9px}
+#root,#root button,#root input,#root .resource-card{font-family:var(--site-font,system-ui)}
+#root button span{overflow-wrap:anywhere}
+#root footer{overflow-wrap:anywhere}
 </style></head>
 <body>
   <p hidden id="catalog-error" style="padding:16px;text-align:center">资料加载失败，请刷新重试。</p><div id="root"></div>
   <noscript>请启用 JavaScript 以浏览此页面。</noscript>
-  <script type="module" src="assets/assistant.js?v=14"></script>
+  <script type="module" src="assets/assistant.js?v=16"></script>
 <script type="module">
 import {controls} from '/assets/links.js';
 const dialog=document.createElement('dialog');
