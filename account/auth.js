@@ -43,11 +43,11 @@ bind('#check',permission);
 bind('#apply',async()=>{await request('/rest/v1/rpc/ztb_access',{action:'apply'},token);notice('申请已提交，批准后请点击重新检查权限。')});
 async function signed(data){
  let t=data.access_token;
- if(t&&data.refresh_token)remember(data);
+ if(t&&(data.refresh_token||t!==sessionStorage.getItem(key)))remember(data);
  if(!t)throw Error('请先完成邮箱验证。');
  const user=await auth('user',null,t,'GET');
  if(!user.email_confirmed_at)throw Error('请先完成邮箱验证。');
- token=sessionStorage.getItem(key)||t;if(!data.refresh_token&&t!==sessionStorage.getItem(key)){remember(data);token=t}email=user.email;d('user-email').textContent=email.replace(/@admin\.zuotiben\.invalid$/,'');d('user-role').textContent='普通账号';
+ token=sessionStorage.getItem(key)||t;email=user.email;d('user-email').textContent=email.replace(/@admin\.zuotiben\.invalid$/,'');d('user-role').textContent='普通账号';
  document.querySelectorAll('input[type=password],.otp-boxes input').forEach(x=>x.value='');
  view('auth-signed');await permission()
 }
