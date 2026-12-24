@@ -1,6 +1,6 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>做题本管理 · Everflow</title>
-<link rel="stylesheet" href="desk.css?v=11">
-<body><div id="login" role="status"><span>正在核对管理权限…</span><button hidden id="retry">重试</button></div><div id="workspace" hidden><aside><a class="brand" href="/"><svg class="theme-logo" width="36" height="36" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="225" fill="var(--accent,#3979b9)"/><path d="M294 287h435M294 512h302M294 737h435" stroke="white" stroke-width="138" stroke-linecap="round"/></svg><span>Everflow<small>做题本管理</small></span></a><nav aria-label="管理导航"><button data-page="books" class="active"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7l2 2h9v13H3z M3 10h18"/></svg>题本管理</button><button data-page="styleForm"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h5m4 0h7M4 17h9m4 0h3M9 4v6h4V4zM13 14v6h4v-6z"/></svg>主题外观</button><button data-page="accounts" id="role"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6q0 6-8 9-8-3-8-9V6z M9 12l2 2 4-4"/></svg>账号权限</button></nav><div class="bottom"><a href="/">资料库 ↗</a><a href="/account/">改密码</a><button id="exit">退出登录</button></div></aside>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>做题本管理</title>
+<link rel="stylesheet" href="desk.css?v=14">
+<body><div id="login" role="status"><span>正在核对管理权限…</span><button hidden id="retry">重试</button></div><div id="workspace" hidden><aside><a class="brand" href="/"><svg class="theme-logo" width="36" height="36" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="225" fill="var(--accent,#3979b9)"/><path d="M294 287h435M294 512h302M294 737h435" stroke="white" stroke-width="138" stroke-linecap="round"/></svg><span>做题本<small>资料管理</small></span></a><nav aria-label="管理导航"><button data-page="books" class="active"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7l2 2h9v13H3z M3 10h18"/></svg>题本管理</button><button data-page="styleForm"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h5m4 0h7M4 17h9m4 0h3M9 4v6h4V4zM13 14v6h4v-6z"/></svg>主题外观</button><button data-page="accounts" id="role"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6q0 6-8 9-8-3-8-9V6z M9 12l2 2 4-4"/></svg>账号权限</button></nav><div class="bottom"><a href="/">资料库 ↗</a><a href="/account/">改密码</a><button id="exit">退出登录</button></div></aside>
 <main><div id="msg" role="status"></div>
 
 <section id="books" hidden><header><div><small>资料库</small><h1>题本管理</h1></div><button id="add" class="primary">＋ 新增题本</button></header><div id="stats"></div>
@@ -10,7 +10,7 @@
 <label>卡片间距<select name="density"><option value="regular">标准</option><option value="compact">紧凑</option></select></label>
 <label>宽屏每行卡片数<select name="cols"><option>2</option><option>3</option><option>4</option></select></label><div class="style-actions"><button type="button" id="resetStyle">恢复已保存设置</button><button class="primary">保存并应用</button></div></form>
 <form id="accounts" hidden><h2>账号权限</h2><p>管理员可管理题本与主题。只有站长可新增和撤销管理员。</p>
-<div class="methods"><button type="button" id="byName" aria-pressed="true">免验证建号</button><button type="button" id="byMail" aria-pressed="false">邮箱邀请</button></div>
+<h3>申请管理权限</h3><div id="requests"></div><div class="methods"><button type="button" id="byName" aria-pressed="true">免验证建号</button><button type="button" id="byMail" aria-pressed="false">授权已注册用户</button></div>
 <section id="direct">
 <p>使用专属用户名和密码登录，无需邮箱验证码。请单独把登录信息交给本人。</p>
 <label>管理员用户名<input id="handle" autocapitalize="none" autocomplete="off" maxlength="30" placeholder="4–30 位字母、数字、下划线或短横线"></label>
@@ -19,9 +19,9 @@
 <button type="button" class="primary" id="createAdmin">创建管理员</button>
 </section>
 <section id="created" hidden><h3>管理员已创建</h3><p>离开后不再显示密码，请先保存。建议对方首次登录后修改密码。</p><label>用户名<input id="createdName" readonly></label><label>初始密码<input readonly id="createdPassword" type="password" autocomplete="off"></label><button type="button" class="primary" id="copyLogin">复制登录信息</button> <button type="button" id="showCreated">显示密码</button> <button type="button" id="another">继续建号</button></section>
-<section id="mail" hidden><label>受邀邮箱<input type="email" name="email" required placeholder="填写对方的 Evera 账号邮箱"></label>
-<button class="primary" type="button" id="inviteMail">发送邀请邮件</button> <button type="button" id="issue">生成专属邀请码</button> <button>直接授权已有账号</button>
-<p>新用户可接收邀请邮件。已有 Evera 账号可直接授权，或生成绑定邮箱的单次邀请码，14 天内有效。</p>
+<section id="mail" hidden><label>已注册邮箱<input type="email" name="email" required placeholder="填写对方的做题本账号邮箱"></label>
+<button class="primary" type="button" id="inviteMail">发送邀请邮件</button> <button type="button" id="issue">生成专属邀请码</button> <button>确认授予管理员权限</button>
+<p>新用户可接收邀请邮件。已有做题本账号可直接授权，或生成绑定邮箱的单次邀请码，14 天内有效。</p>
 <div hidden id="fresh"><strong>请现在复制，离开后不再显示完整码</strong><p id="recipient"></p><input aria-label="新邀请码" id="newcode" readonly><button type="button" id="copy">复制邀请说明</button></div>
 </section><h3>待激活</h3><div id="pending"></div><h3>已授权</h3><div id="people"></div></form>
 
@@ -31,7 +31,7 @@
 <div class="pair"><label>届别<select name="year"><option value="2026">27 届</option><option value="2025">26 届</option></select></label><label>状态<select name="state"><option value="draft">草稿</option><option value="live">已上架</option><option value="offline">已下架</option></select></label></div>
 <div class="pair"><label>分类<input list="cats" name="category" maxlength="40" placeholder="数学"></label><label>类型<input name="type" list="types" maxlength="40" placeholder="习题"></label></div><datalist id="cats"></datalist><datalist id="types"></datalist>
 <label>简介<textarea rows="4" name="jieshao" maxlength="800"></textarea></label>
-<label>资料地址（选填）<input type="url" name="url" placeholder="https://" maxlength="2048" pattern="https://.+"></label>
+<section>资料链接（最多 12 条）<input name="url" type="hidden"><div id="links"></div><button id="plus" type="button">＋ 添加网盘或自定义链接</button></section>
 <div class="pair"><label><input type="checkbox" name="pinned"> 首页置顶</label><label>置顶优先级<input type="number" name="priority" min="0" max="999" required value="0"></label></div>
 <p>数字越大越靠前，同级按发布时间倒序。草稿和下架题本仅后台可见。</p><div id="error" role="alert"></div><footer><button id="submit" class="primary">保存题本</button></footer></form></dialog>
-<script type="module" src="desk.js?v=11"></script></body></html>
+<script type="module" src="desk.js?v=14"></script></body></html>

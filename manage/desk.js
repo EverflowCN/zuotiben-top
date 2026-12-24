@@ -1,7 +1,28 @@
-import {api,paint} from '../assets/theme.js';
+import {editor} from '../assets/links.js';
+import {clear,renew} from '../assets/session.js';
+const links=editor(document.getElementById('links'),document.getElementById('plus'));
+async function api(path,body,t){
+ try{return await post(path,body,t)}catch(e){
+ if(e.message!=='401'||leaving)throw e;
+ token=await renew(t);if(!token)throw e;
+ return post(path,body,token)
+ }}
+async function applicants(){
+ const box=$('requests');box.textContent='正在加载…';
+ try{
+ const rows=await api('/rest/v1/rpc/ztb_access',{action:'list'},token);
+ box.replaceChildren();if(!rows.length)box.textContent='暂无申请';
+ for(const {email,uid} of rows){
+ const row=node(box,'div',email);
+ button(row,'批准',()=>{if(confirm('授予 '+email+' 做题本管理权限？'))run('grant',{email,expected_uid:uid})}).type='button';
+ button(row,'忽略',async()=>{try{await api('/rest/v1/rpc/ztb_access',{action:'dismiss',subject:uid},token);row.remove()}catch{message('处理失败，请刷新重试。',true)}}).type='button'
+ }
+ }catch{box.textContent='申请列表读取失败，请刷新重试。'}
+}
+import {api as post,paint} from '../assets/theme.js';
 const $=s=>document.getElementById(s),msg=$('msg');
 const shell=$('workspace'),gate=$('login'),key='ztb-access';
-const token=sessionStorage.getItem(key);
+let token=sessionStorage.getItem(key);
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
 let leaving=false,working=false,current='',noticeTimer,savedStyle=null;
 function message(text='',error=false){
@@ -13,11 +34,12 @@ function conceal(){
 }
 function leave(){
  leaving=true;conceal();
- if(sessionStorage.getItem(key)===token)sessionStorage.removeItem(key);
+ if(sessionStorage.getItem(key)===token)clear();
  location.replace('/account/?manage=1')
 }
 function expired(e){
- if(['401','403'].includes(e.message)){leave();return true}
+ if(e.message==='403'){conceal();location.replace('/account/?manage=1&denied=1');return true}
+ if(e.message==='401'){leave();return true}
  return false
 }
 addEventListener('pagehide',()=>{leaving=true;conceal()});
@@ -25,7 +47,7 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 document.documentElement.classList.toggle('dark',localStorage.getItem('ztb-theme')==='dark');
 function display(data){
  if(leaving)return;
- $('role').hidden=!data.owner;
+ $('role').hidden=!data.owner;if(data.owner)applicants();
  if(shell.hidden){gate.hidden=true;shell.hidden=false;page('books');sync()}
  savedStyle={...data.style};paint(savedStyle);
  for(const [k,v] of Object.entries(data.style))$('styleForm').elements.namedItem(k).value=v;
@@ -78,10 +100,10 @@ async function run(op,args){if(working||leaving)return;
  }finally{working=false;$('accounts').inert=false;$('styleForm').inert=false}
 }
 for(const [id,op] of [['styleForm','style'],['accounts','grant']]){
- $(id).onsubmit=async e=>{e.preventDefault();const btn=e.submitter;if(btn)btn.disabled=true;await run(op,Object.fromEntries(new FormData($(id))));if(btn)btn.disabled=false}
+ $(id).onsubmit=async e=>{e.preventDefault();if(op==="grant"&&!confirm("确认授予 "+$(id).elements.email.value+" 管理权限？"))return;const btn=e.submitter;if(btn)btn.disabled=true;await run(op,Object.fromEntries(new FormData($(id))));if(btn)btn.disabled=false}
 }
 $('exit').onclick=async()=>{
- leaving=true;conceal();sessionStorage.removeItem(key);
+ leaving=true;conceal();clear();
  gate.hidden=false;gate.firstElementChild.textContent='正在退出…';
  try{await Promise.race([api('/auth/v1/logout?scope=local',{},token),new Promise(r=>setTimeout(r,3000))])}finally{leave()}
 };
@@ -92,7 +114,7 @@ const labels={live:'已上架',draft:'草稿',offline:'已下架'},fields=$('edi
 function page(id){
  if((working&&current)||current===id)return;
  if(current==='styleForm'&&savedStyle){paint(savedStyle);for(const [k,v] of Object.entries(savedStyle))$('styleForm').elements.namedItem(k).value=v;refreshAllChoices()}
- current=id;clearCode();resetDirect();if(id==='accounts')method(true);
+ current=id;clearCode();resetDirect();if(id==='accounts')method(false);
  for(const b of document.querySelectorAll('nav button')){const on=b.dataset.page===id;$(b.dataset.page).hidden=!on;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}
  message()
 }
@@ -163,9 +185,9 @@ async function sync(args){
 function edit(b){
  if(busy)return;selected=b;$('editor').reset();$('error').textContent='';$('editTitle').textContent=b?'编辑题本':'新增题本';
  if(b){for(const k of ['name','year','state','type','category','url','priority','jieshao'])fields.namedItem(k).value=b[k]??'';fields.namedItem('pinned').checked=b.pinned}
- refreshAllChoices();$('drawer').showModal();$('drawer').scrollTop=0;fields.namedItem('name').focus()
+ links.load(b?.url);refreshAllChoices();$('drawer').showModal();$('drawer').scrollTop=0;fields.namedItem('name').focus()
 }
-$('editor').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));data.pinned=fields.namedItem('pinned').checked;
+$('editor').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));try{data.url=links.save()}catch(err){$("error").textContent=err.message;return}data.pinned=fields.namedItem('pinned').checked;
  if(!data.name.trim()){$('error').textContent='请填写题本名称';return}
  if(data.state==='live'&&selected?.state!=='live'&&!confirm('确认公开发布这份题本？'))return;
  sync({...selected,...data})};
@@ -198,7 +220,7 @@ function refreshAllChoices(){for(const select of choiceGroups.keys())refreshChoi
 for(const select of document.querySelectorAll('select')){const group=document.createElement('div');group.className='choice-group';group.setAttribute('role','group');group.setAttribute('aria-label',select.getAttribute('aria-label')||select.closest('label')?.firstChild?.textContent?.trim()||select.name);select.after(group);select.hidden=true;choiceGroups.set(select,group);refreshChoices(select)}
 
 function clearCode(){$('fresh').hidden=true;$('newcode').value='';$('recipient').textContent=''}
-$('accounts').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(!$('direct').hidden)$('createAdmin').click();else if(!$('mail').hidden)$('inviteMail').click()}};
+$('accounts').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(!$('direct').hidden)$('createAdmin').click();else if(!$('mail').hidden)$('accounts').requestSubmit()}};
 $('issue').onclick=async()=>{
  const field=$('accounts').elements.namedItem('email');if(!field.reportValidity())return;
  const email=field.value.trim().toLowerCase();
@@ -206,7 +228,7 @@ $('issue').onclick=async()=>{
  $('issue').disabled=true;try{await run('issue',{email})}finally{$('issue').disabled=false}
 };
 $('copy').onclick=async()=>{try{
- await navigator.clipboard.writeText('做题本管理员邀请 · '+$('recipient').textContent+'\n请使用该邮箱的已验证 Evera 账号登录 https://zuotiben.top/manage/ ，展开「使用管理员邀请码」，输入 '+$('newcode').value+' 。14 天内有效，仅限本人首次使用。');$('copy').textContent='已复制'
+ await navigator.clipboard.writeText('做题本管理员邀请 · '+$('recipient').textContent+'\n请使用该邮箱的已验证做题本账号登录 https://zuotiben.top/manage/ ，展开「使用管理员邀请码」，输入 '+$('newcode').value+' 。14 天内有效，仅限本人首次使用。');$('copy').textContent='已复制'
  }catch{$('newcode').select();$('copy').textContent='请手动复制邀请码'}};
 
 $('retry').onclick=()=>run('read',{});

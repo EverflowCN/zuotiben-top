@@ -1,15 +1,15 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>账户 · 做题本</title><link rel="stylesheet" href="/assets/css/site.css?v=10"><link rel="stylesheet" href="/assets/css/study.css"><link rel="stylesheet" href="/assets/css/responsive.css"><link rel="stylesheet" href="/assets/css/account-membership.css"><link rel="stylesheet" href="/assets/css/account-spacing-v2.css"><link rel="stylesheet" href="/assets/css/auth-loading.css"><link rel="icon" href="/assets/everflow-icon.svg"><link rel="stylesheet" href="/assets/evera.css?v=11"><script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('ztb-theme')==='dark')}catch{}</script><script defer src="/assets/evera.js?v=7"></script></head><body><header class="efbar"><div><a class="efbrand" href="/"><svg class="theme-logo" width="38" height="38" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="225" fill="var(--accent,#3979b9)"/><path d="M294 287h435M294 512h302M294 737h435" stroke="white" stroke-width="138" stroke-linecap="round"/></svg><span>Everflow<small>彼时流年若水</small></span></a><nav><a href="/">做题本</a><a class="efai" href="https://evera.top/chat-next/" target="_blank" rel="noopener">AI 学习助手</a><a href="/account/">账户</a><button type="button" id="efmode" aria-label="切换深浅主题"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button></nav></div></header><main class="wrap study-dashboard"><div class="auth-shell account-shell"><div class="page-head compact-head"><div class="eyebrow">ACCOUNT</div><h1 id="heading">账户</h1><p id="intro">使用 Evera 账号登录做题本。两站共用账号，修改密码后两站同时生效。</p></div>
-<section id="inviteBox" class="study-card auth-primary" hidden><details class="password-fallback"><summary>使用管理员邀请码</summary><div class="study-form"><label>绑定邮箱的专属邀请码<input id="invite" placeholder="EVF-ADM-…" autocomplete="off"></label><button class="timer-btn primary" id="redeem" hidden>兑换并进入后台</button></div></details></section>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>账户 · 做题本</title><link rel="stylesheet" href="/assets/css/site.css?v=10"><link rel="stylesheet" href="/assets/css/study.css"><link rel="stylesheet" href="/assets/css/responsive.css"><link rel="stylesheet" href="/assets/css/account-membership.css"><link rel="stylesheet" href="/assets/css/account-spacing-v2.css"><link rel="stylesheet" href="/assets/css/auth-loading.css"><link rel="icon" href="/assets/everflow-icon.svg"><link rel="stylesheet" href="/assets/evera.css?v=11"><script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('ztb-theme')==='dark')}catch{}</script><script defer src="/assets/evera.js?v=7"></script></head><body><header class="efbar"><div><a class="efbrand" href="/"><svg class="theme-logo" width="38" height="38" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="225" fill="var(--accent,#3979b9)"/><path d="M294 287h435M294 512h302M294 737h435" stroke="white" stroke-width="138" stroke-linecap="round"/></svg><span>做题本</span></a><nav><a href="/">做题本</a><a href="/account/">账户</a><button type="button" id="efmode" aria-label="切换深浅主题"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button></nav></div></header><main class="wrap study-dashboard"><div class="auth-shell account-shell"><div class="page-head compact-head"><div class="eyebrow">ACCOUNT</div><h1 id="heading">账户</h1><p id="intro">新用户请先注册并验证邮箱。登录后可向站长申请管理权限。</p></div>
+<section id="inviteBox" class="study-card auth-primary" hidden><details class="password-fallback"><summary>使用管理员邀请码</summary><div class="study-form"><label>绑定邮箱的专属邀请码<input id="invite" placeholder="输入邀请码" autocomplete="off"></label><button class="timer-btn primary" id="redeem" hidden>兑换并进入后台</button></div></details></section>
 <section class="study-card auth-primary" data-auth-guest hidden>
       <div class="eyebrow">PASSWORD</div>
       <h2>密码登录</h2>
       <p class="muted">用户名账号直接登录，邮箱账号也可选择验证码登录。</p>
 
       <div class="study-form password-login-form">
-        <label>用户名或邮箱<input type="text" autocomplete="username" autocapitalize="none" spellcheck="false" data-auth-email placeholder="管理员用户名或 Evera 邮箱"></label>
+        <label>用户名或邮箱<input type="text" autocomplete="username" autocapitalize="none" spellcheck="false" data-auth-email placeholder="用户名或邮箱"></label>
         <label>密码<input type="password" autocomplete="current-password" data-auth-password placeholder="输入账号密码"></label>
         <button class="timer-btn primary" type="button" data-login-password>密码登录</button>
-        <button class="timer-btn" type="button" data-forgot-password>忘记密码 / 重置密码</button>
+<p>忘记密码可使用下方邮箱验证码登录。</p>
       </div>
 
       <details class="password-fallback" data-register-panel>
@@ -64,54 +64,7 @@
       <div class="auth-feedback" data-auth-feedback role="status" aria-live="polite"></div>
     </section>
 
-    <section class="study-card auth-primary" data-password-recovery hidden>
-      <div class="eyebrow">RECOVERY</div>
-      <h2>重置密码</h2>
-      <p class="muted" data-recovery-copy>先验证邮箱，再设置新的登录密码。</p>
-
-      <div class="study-form" data-recovery-code-stage>
-        <label>账号邮箱<input type="email" autocomplete="email" inputmode="email" data-recovery-email placeholder="you@example.com"></label>
-        <button class="timer-btn primary" type="button" data-recovery-send>发送重置验证码</button>
-        <div class="otp-stage" data-recovery-otp-stage hidden>
-          <div class="field-label">输入邮件中的 6 位验证码</div>
-          <div class="otp-boxes" data-recovery-otp-boxes>
-            <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="重置验证码第1位">
-            <input inputmode="numeric" maxlength="1" aria-label="重置验证码第2位">
-            <input inputmode="numeric" maxlength="1" aria-label="重置验证码第3位">
-            <input inputmode="numeric" maxlength="1" aria-label="重置验证码第4位">
-            <input inputmode="numeric" maxlength="1" aria-label="重置验证码第5位">
-            <input inputmode="numeric" maxlength="1" aria-label="重置验证码第6位">
-          </div>
-          <div class="otp-actions">
-            <button class="timer-btn primary" type="button" data-recovery-verify>验证邮箱</button>
-            <button class="timer-btn" type="button" data-recovery-resend disabled>60 秒后重发</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="study-form" data-recovery-password-stage hidden>
-        <label>新密码<input type="password" autocomplete="new-password" data-recovery-password placeholder="至少 8 位"></label>
-        <label>确认新密码<input type="password" autocomplete="new-password" data-recovery-password-confirm placeholder="再次输入新密码"></label>
-        <button class="timer-btn primary" type="button" data-recovery-save>保存新密码</button>
-      </div>
-
-      <button class="timer-btn" type="button" data-recovery-cancel style="margin-top:12px">返回登录</button>
-      <div class="auth-feedback" data-recovery-feedback role="status" aria-live="polite"></div>
-    </section>
-
     <section class="study-card" data-auth-signed hidden>
       <div class="section-head"><div><div class="eyebrow">SIGNED IN</div><h2>已登录</h2></div></div>
       <p><strong data-user-email></strong> · <span data-user-role>User</span></p>
-      <details class="password-fallback">
-        <summary>修改密码</summary>
-        <div class="study-form">
-          <p class="muted">输入旧密码确认身份后修改。忘记旧密码时，请退出登录后使用“忘记密码”验证码重置。</p>
-          <label>旧密码<input type="password" autocomplete="current-password" data-account-old-password placeholder="输入旧密码"></label>
-          <label>新密码<input type="password" autocomplete="new-password" data-account-new-password placeholder="至少 8 位"></label>
-          <label>确认新密码<input type="password" autocomplete="new-password" data-account-new-password-confirm placeholder="再次输入新密码"></label>
-          <button class="timer-btn" type="button" data-account-password-save>确认修改</button>
-        </div>
-        <div class="auth-feedback" data-account-password-feedback role="status" aria-live="polite"></div>
-      </details>
-
-      <div class="auth-actions centered"><a class="timer-btn primary" id="panel" hidden href="/manage/">管理题本</a><button class="timer-btn" id="logout">退出登录</button></div></section><div id="notice" class="auth-feedback" role="status"></div></div></main><script type="module" src="/assets/theme.js?v=10"></script><script type="module" src="./auth.js?v=9"></script></body></html>
+      <button class="timer-btn primary" id="apply" hidden>申请做题本管理权限</button><button class="timer-btn" id="check">重新检查权限</button><div class="auth-actions centered"><a class="timer-btn primary" id="panel" hidden href="/manage/">管理题本</a><button class="timer-btn" id="logout">退出登录</button></div></section><div id="notice" class="auth-feedback" role="status"></div></div></main><script type="module" src="/assets/theme.js?v=10"></script><script type="module" src="./auth.js?v=14"></script></body></html>

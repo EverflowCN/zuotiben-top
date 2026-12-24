@@ -8,7 +8,7 @@
   <meta name="description" content="按年份和学科搜索考研资料，查阅题本勘误。">
   <style>
     .resource-page{max-width:1320px;padding-block:24px 48px}
-    .group-contact{text-align:center;color:#475569;font-size:15px;margin:0 0 16px;user-select:all}
+
     .resource-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
     .resource-card{min-width:0;overflow-wrap:anywhere;row-gap:16px}
     .resource-card>div:first-child{margin-bottom:0}
@@ -97,6 +97,17 @@ html[data-density=compact] .resource-card{padding:9px}
 <body>
   <p hidden id="catalog-error" style="padding:16px;text-align:center">资料加载失败，请刷新重试。</p><div id="root"></div>
   <noscript>请启用 JavaScript 以浏览此页面。</noscript>
-  <script type="module" src="assets/assistant.js?v=12"></script>
-</body>
+  <script type="module" src="assets/assistant.js?v=14"></script>
+<script type="module">
+import {controls} from '/assets/links.js';
+const dialog=document.createElement('dialog');
+dialog.style.cssText='width:min(440px,92vw);padding:20px;border:none;border-radius:18px;max-height:80dvh;overflow:auto';
+document.body.append(dialog);
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a.download');if(!a||e.ctrlKey||e.metaKey)return;
+ e.preventDefault();e.stopPropagation();
+ const close=document.createElement('button');close.textContent='关闭';close.style.float='right';close.onclick=()=>dialog.close();
+ dialog.replaceChildren(close,'选择网盘或复制链接');controls(dialog,a.href);dialog.showModal()
+},true)
+</script></body>
 </html>

@@ -1,3 +1,4 @@
+import {controls} from './links.js';
 const host=document.createElement('aside');
 document.body.append(host);
 const root=host.attachShadow({mode:'open'});
@@ -23,7 +24,8 @@ article{padding:14px 2px;border-top:1px solid #edf0f4;overflow-wrap:anywhere}
 strong{display:block;font-size:15px;margin:4px 0 10px}
 article button,#list>button{background:#edf4ff;color:#245db2;margin:3px 6px 3px 0;font-size:13px}
 article button+button{background:#fff6e7;color:#945e0c}
-@media(max-width:760px){dialog{inset:auto 6px 6px;width:calc(100% - 12px);height:87dvh;padding-bottom:env(safe-area-inset-bottom)}dialog.full{inset:0 auto auto 0;width:100%;height:var(--viewport-height,100dvh);transform:translateY(var(--viewport-top,0px));padding:0;border:0;border-radius:0}nav{padding:4px 8px;gap:2px}nav button,nav a{padding:0 7px;min-height:40px}#open{height:44px;right:12px}dialog.chat #size{display:none}dialog.chat nav{padding-top:4px}}
+@media(max-width:1024px){dialog{inset:auto 6px 6px;width:calc(100% - 12px);height:87dvh;padding-bottom:env(safe-area-inset-bottom)}dialog.full{inset:0 auto auto 0;width:100%;height:var(--viewport-height,100dvh);transform:translateY(var(--viewport-top,0px));padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);border:0;border-radius:0}nav{padding:4px 8px;gap:2px}nav button,nav a{padding:0 7px;min-height:40px}#open{height:44px;right:12px}dialog.chat #size{display:none}dialog.chat nav{padding-top:4px}}
+@media(max-width:1024px){dialog:not(.full){height:min(87dvh,calc(var(--viewport-height) - 12px));top:calc(var(--viewport-top) + 6px);bottom:auto}nav{flex-wrap:wrap}#search{padding:10px 12px 0}iframe{flex:1 1 auto;height:1px}}
 </style>
 <button id="open" aria-haspopup="dialog">${icon('M12 3Q12 12 3 12Q12 12 12 21Q12 12 21 12Q12 12 12 3M19 2v5M16.5 4.5h5')}搜题本 · AI</button>
 <dialog aria-label="做题本助手"><nav>
@@ -31,10 +33,10 @@ article button+button{background:#fff6e7;color:#945e0c}
 <a id="pop" href="https://evera.top/chat-next/" target="_blank" rel="noopener noreferrer" aria-label="新窗口打开 AI 聊天" title="新窗口打开 AI 聊天">${icon('M14 4h6v6M20 4L9 15M10 5H4v15h15v-6')}</a>
 <button id="size" aria-label="全屏"></button><button id="close" aria-label="关闭">${icon('M6 6l12 12M6 18L18 6')}</button></nav>
 <section id="search"><input type="search" placeholder="输入书名、老师或科目，如 张宇 36讲" aria-label="搜索两届做题本" autocomplete="off"><div id="status" role="status"></div><div id="list"></div></section>
-<iframe hidden title="Evera AI 聊天" referrerpolicy="no-referrer"></iframe></dialog>`;
+<iframe hidden title="AI 聊天" referrerpolicy="no-referrer"></iframe></dialog>`;
 const $=s=>root.querySelector(s), panel=$('dialog'),frame=$('iframe'),input=$('input'),list=$('#list'),status=$('#status');
 let rows=[],loaded=false,chat=false,prior='',manualFull=false;
-const mobile=matchMedia('(max-width:760px)');
+const mobile=matchMedia('(max-width:1024px)');
 function viewport(){const v=window.visualViewport;panel.style.setProperty('--viewport-height',(v?.height||window.innerHeight)+'px');panel.style.setProperty('--viewport-top',(v?.offsetTop||0)+'px')}
 window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);window.addEventListener('resize',viewport);mobile.addEventListener('change',()=>{if(panel.open)size(manualFull||(chat&&mobile.matches))});viewport();
 function size(full){
@@ -82,7 +84,7 @@ function render(){
  for(const r of found){
  const card=el(list,'article','');el(card,'small',[r.pinned?'置顶':'',r.year,r.category,r.type].filter(Boolean).join(' · '));el(card,'strong',r.name);
  if(r.jieshao)el(card,'small',r.jieshao);
- if(r.url){let name='资料链接';try{const h=new URL(r.url).hostname.toLowerCase();if(h==='pan.baidu.com')name='百度网盘';else if(h==='pan.quark.cn')name='夸克网盘';else if(h==='www.alipan.com'||h==='www.aliyundrive.com')name='阿里云盘';else if(h==='cloud.189.cn')name='天翼云盘';else if(h==='pan.xunlei.com')name='迅雷网盘';else if(h==='pan.uc.cn')name='UC网盘'}catch{}const link=el(card,'a','打开'+name+' ↗');link.href=r.url;link.target='_blank';link.rel='noopener noreferrer';const copy=el(card,'button','复制'+name);copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(r.url);copy.textContent='已复制';setTimeout(()=>copy.textContent='复制'+name,1500)}catch{const field=el(card,'input','');field.value=r.url;field.readOnly=true;field.select();copy.textContent='请长按复制链接'}}}
+ if(r.url)controls(card,r.url)
 
  }
 }
