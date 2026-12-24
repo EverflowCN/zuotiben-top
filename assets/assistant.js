@@ -91,6 +91,6 @@ function render(){
 }
 async function load(){
  status.textContent='正在读取本地资料…';list.replaceChildren();
- try{const data=await (await import('./catalog.js?v=4')).catalog();rows=data.map(r=>{const year=r.year===2026?readSite().new_label:readSite().old_label;return {...r,year,title:norm(r.name),key:norm([year,(r.year===2026?readSite().new_year:readSite().old_year)+'年',r.name,r.category,r.type,r.jieshao].join(' '))}});loaded=true;render()}catch{status.textContent='资料加载失败，请检查网络。';el(list,'button','重新加载').onclick=load}
+ try{const data=await (await import('./catalog.js?v=16')).catalog();rows=data.map(r=>{const year=r.year===2026?readSite().new_label:readSite().old_label;return {...r,year,title:norm(r.name),key:norm([year,(r.year===2026?readSite().new_year:readSite().old_year)+'年',r.name,r.category,r.type,r.jieshao].join(' '))}});loaded=true;render()}catch{status.textContent='资料加载失败，请检查网络。';el(list,'button','重新加载').onclick=load}
 }
 input.oninput=render;subscribeSite(()=>{if(loaded)load()});

@@ -308,6 +308,6 @@ $('createAdmin').onclick=()=>{
  if(confirm('创建 '+name+' 并立即授予做题本管理权限？'))run('create',{name,password})
 };
 $('copyLogin').onclick=async()=>{
- try{await navigator.clipboard.writeText(['做题本管理 https://zuotiben.top/manage/','用户名 '+$('createdName').value,'初始密码 '+$('createdPassword').value,'请登录后在账户页修改密码。'].join('\n'));$('copyLogin').textContent='已复制'}
+ try{await navigator.clipboard.writeText(['做题本管理 https://zuotiben.top/manage/','用户名 '+$('createdName').value,'初始密码 '+$('createdPassword').value,'请妥善保管登录信息。'].join('\n'));$('copyLogin').textContent='已复制'}
  catch{message('复制失败，请显示密码后手动复制。',true)}
 };
