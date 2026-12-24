@@ -140,7 +140,7 @@ button{font-synthesis:none}
 .relax-image-fallback-note{margin:8px 0 14px!important;padding:9px 11px;border-left:3px solid var(--orange);border-radius:8px;background:color-mix(in srgb,var(--orange) 8%,var(--card));color:var(--muted)!important;font-size:12px!important;line-height:1.6!important}
 
 
-/* 2026-09-24 · unified Evera slim scrollbar */
+/* 2026-09-24 · unified 做题本 slim scrollbar */
 html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 36%,transparent) transparent}
 body,*{scrollbar-color:color-mix(in srgb,var(--muted) 36%,transparent) transparent}
 *::-webkit-scrollbar{width:10px;height:10px}

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>考研做题本资料</title>
   <meta property="og:title" content="考研做题本资料">
-  <meta name="description" content="按年份和学科搜索考研资料，查阅题本勘误。">
+  <meta name="description" content="按年份和学科搜索考研资料。">
   <style>
     .resource-page{max-width:1320px;padding-block:24px 48px}
 
@@ -30,7 +30,7 @@
 (() => {
   const nativeFetch = window.fetch.bind(window);
   const apiHost = 'db0gytxp6lr9ks.database.nocode.cn';
-  const tables = new Set(['feedback', 'materials', 'materials_2026', 'erratas_2026']);
+  const tables = new Set(['feedback', 'materials', 'materials_2026']);
 
   const jsonResponse = (body, status = 200) =>
     new Response(body, {
@@ -83,7 +83,7 @@
   };
 })();
 </script>
-  <script type="module" src="assets/index.js?v=20261224-18"></script>
+  <script type="module" src="assets/index.js?v=20261224-19"></script>
 <script>if(location.hash==='#/admin')location.replace('/manage/')</script>
 <script type="module" src="assets/theme.js?v=16"></script>
 <style>
