@@ -1,4 +1,4 @@
-import {api} from '../assets/theme.js?v=16'
+import {api} from '../assets/theme.js?v=21'
 const $=s=>document.querySelector(s),tabs=[...document.querySelectorAll('nav button')],box=$('section'),title=$('#subject'),body=$('#body'),out=$('output');
 const options=[
  ['error','题本名称与版本','例如：数学二 660 · 2027 版','页码、题号及错误说明','例如：第 32 页第 6 题，答案与解析不一致…'],

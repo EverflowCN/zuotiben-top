@@ -19,7 +19,7 @@ async function applicants(){
  }
  }catch{box.textContent='申请列表读取失败，请刷新重试。'}
 }
-import {api as post,paint,defaults} from '../assets/theme.js?v=16';
+import {api as post,paint,defaults} from '../assets/theme.js?v=21';
 function scopes(row,acc={}){
  const group=node(row,'span','','scope');
  const boxes=['题本管理','前端设置','反馈审核'].map((text,i)=>{

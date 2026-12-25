@@ -1,14 +1,25 @@
 const base='https://xzodetdohinktagxuwhs.supabase.co';
 const apikey='sb_publishable_zODWdr4Dhh8FBxixEAvqaA_k0r50Y-i';
-export async function api(path,body,token){
+export async function api(path,body,token,signal){
  const headers={apikey,'Content-Type':'application/json'};
  if(token)headers.Authorization='Bearer '+token;
- const res=await fetch(base+path,{method:'POST',headers,body:JSON.stringify(body),cache:'no-store',referrerPolicy:'no-referrer'});
+ const res=await fetch(base+path,{method:'POST',signal,headers,body:JSON.stringify(body),cache:'no-store',referrerPolicy:'no-referrer'});
  if(!res.ok)throw Error(String(res.status));
  return res.status===204?null:res.json();
 }
-export const defaults={"site_title":"考研做题本资料","new_label":"27 届","old_label":"26 届","new_year":"2026","old_year":"2025","badge":"NEW","old_note":"(25年)","footer_text":"安静做题，认真提分","font_name":"system","font_size":"16"};
+// These are stable catalog IDs. Display years come from the settings below.
+export const currentGroup=2026,previousGroup=2025;
+export const defaults=Object.freeze({"cols":3,"badge":"NEW","theme":"ink","density":"regular","new_year":"2028","old_note":"(27年)","old_year":"2027","font_name":"system","font_size":"16","new_label":"28 届","old_label":"27 届","site_title":"考研做题本资料","footer_text":"安静做题，认真提分"});
+const snapshotKey='ztb-public-settings-v21';
+function valid(s){
+ return s&&typeof s==='object'&&['new_year','old_year'].every(k=>/^[12][0-9]{3}$/.test(s[k]))&&
+ ['new_label','old_label','site_title'].every(k=>typeof s[k]==='string'&&s[k].trim().length>0)&&s.new_year!==s.old_year
+}
 let site=defaults;
+try{
+ const saved=JSON.parse(localStorage.getItem(snapshotKey));
+ if(valid(saved))site={...defaults,...saved}
+}catch{}
 const subscribers=new Set();
 export function subscribeSite(fn){subscribers.add(fn);return ()=>subscribers.delete(fn)}
 export const readSite=()=>site;
@@ -26,4 +37,14 @@ export function paint(s){
  root.style.setProperty('--accent',({ink:'#3979b9',blue:'#2554ae',jade:'#176554',plum:'#704887'})[s.theme]||'#3979b9');
  root.style.setProperty('--cols',String(s.cols));root.dataset.density=s.density;
 }
-if(!document.querySelector('#login'))api('/rest/v1/rpc/ztb_style',{}).then(paint).catch(()=>{});
+if(!document.querySelector('#login')){
+ paint(site);
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),6000);
+ api('/rest/v1/rpc/ztb_style',{},null,controller.signal).then(s=>{
+  if(!valid(s))return;
+  const settings=Object.fromEntries(Object.keys(defaults).map(k=>[k,s[k]??defaults[k]]));
+  paint(settings);
+  try{localStorage.setItem(snapshotKey,JSON.stringify(settings))}catch{}
+ }).catch(()=>{}).finally(()=>clearTimeout(timer))
+}
