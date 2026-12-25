@@ -1,14 +1,20 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>反馈 · 做题本</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f6f8fb;color:#20324a;font:15px/1.65 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:24px 14px}a{color:var(--accent);text-decoration:none}h1,h2{margin:20px 0 8px;letter-spacing:.02em}h1{font-size:26px}h2{font-size:19px}p{margin:5px 0 14px}small,p,output{color:#617288}form,article{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:clamp(14px,4vw,26px);margin:12px 0}button,input,textarea{font:inherit;color:inherit;border:1px solid #d8e1ea;background:#fff;border-radius:10px;padding:10px 14px}button{cursor:pointer}button:disabled{opacity:.55}nav,.line{display:flex;align-items:center;gap:6px;justify-content:space-between}nav button{flex:1;padding:9px 2px;font-size:14px}button[aria-pressed=true],#send{background:var(--accent,#3979b9);color:white;border-color:transparent}label{display:block;margin:15px 0 4px;font-weight:600}input,textarea{width:100%;font-size:16px}textarea{resize:vertical}output{display:block;margin-top:8px}article div,blockquote{white-space:pre-wrap;overflow-wrap:anywhere}blockquote{border-left:3px solid var(--accent);background:#f4f8fd;padding:10px;margin:12px 0 0}#refresh{font-size:13px;padding:6px 12px}#send{min-width:104px}
-</style></head><body><main>
-<a href="/">← 返回做题本</a><h1>反馈与心愿单</h1><p>无需登录。原文仅供审核，管理员可整理后公开展示并回复。</p>
-<form><nav aria-label="反馈类型"><button type="button">题本勘误</button><button type="button">想要的题本</button><button type="button">其他意见</button></nav>
-<label for="subject"></label><input id="subject" required maxlength="80">
-<label for="body"></label><textarea id="body" rows="4" required minlength="3" maxlength="400"></textarea>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>反馈与勘误 · 做题本</title><link rel="stylesheet" href="wall.css?v=22"></head><body>
+<header>
+<div class="row"><h1>勘误列表</h1><a href="/">回到题本</a><button class="black" id="open">＋ 提交勘误</button></div>
+<nav class="pill"><button>题本勘误</button><button>想要的题本</button><button>其他意见</button></nav>
+<div class="filters"><div id="categories"></div><label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="search" type="search" placeholder="全局搜索书名…" aria-label="全局搜索"></label></div>
+</header>
+<main><section aria-live="polite"></section><footer>仅展示近期审核公开的 30 条反馈 <button id="refresh">刷新</button></footer></main>
+<dialog aria-labelledby="heading"><form>
+<div class="row"><h2 id="heading">提交新勘误</h2><button id="close" type="button" aria-label="关闭">×</button></div>
+<div class="fields">
+<fieldset id="subjects"><legend>1. 科目分类</legend></fieldset>
+<fieldset id="types"><legend>2. 资料类型</legend></fieldset>
+<label for="subject">3. 书目名称</label><input id="subject" maxlength="80" required list="books" autocomplete="off" placeholder="选择已有书目，或直接输入新书名"><datalist id="books"></datalist>
+<label for="body">4. 勘误详情</label><input id="chapter" maxlength="80" placeholder="所处章节（例如：P25 第一章 第3题）" aria-label="所处章节">
+<textarea id="body" rows="5" required maxlength="400" minlength="3"></textarea>
 <input id="website" hidden tabindex="-1" autocomplete="off">
-<div class="line"><small>请勿填写联系方式、网址或个人信息。</small><small id="count">0/400</small></div>
-<div class="line"><small>每分钟 1 条 · 每天 5 条</small><button id="send">提交反馈</button></div>
-<output role="status"></output></form>
-<div class="line"><h2>近期公开反馈</h2><button id="refresh">刷新</button></div><section aria-live="polite"></section>
-</main><script type="module" src="wall.js?v=21"></script></body></html>
+<div class="hint"><small>无需登录，审核后可公开摘要。请勿填写联系方式或链接。</small><small id="count">0/400</small></div>
+</div>
+<div class="row"><output role="status"></output><button type="button" id="cancel">取消</button><button class="black" id="send">确认提交</button></div>
+</form></dialog><script type="module" src="wall.js?v=22"></script></body></html>

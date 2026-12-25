@@ -344,18 +344,20 @@ async function loadNotes(){
  for(const r of rows.slice(0,20)){
  const card=node(list,'article','');
  node(card,'small',({error:'题本勘误',want:'想要的题本',idea:'其他意见'})[r.kind]+' · '+new Date(r.created).toLocaleString());
- node(card,'h3',r.subject);node(card,'p',r.body);
+ node(card,'h3',r.subject);node(card,'small',[r.category,r.material,r.chapter].filter(Boolean).join(' · '));node(card,'p',r.body);
+ const book=node(card,'input','');book.placeholder='公开书名或主题（请核对，勿含隐私）';book.value=r.public_title||'';book.maxLength=80;
  const text=node(card,'textarea','');text.placeholder='公开摘要（必填，原文不会自动公开）';text.value=r.display_text;text.maxLength=480;
  const reply=node(card,'textarea','');reply.placeholder='管理员回复（选填）';reply.value=r.reply;reply.maxLength=300;
  const bar=node(card,'div','','actions');
  for(const [op,label] of [['public',noteState==='public'?'更新公开内容':'审核并公开'],['closed','不公开处理'],['pending','退回待审'],['delete','删除']]){
  if(noteState===op&&op!=='public')continue;
  button(bar,label,async()=>{
+ if(op==='public'&&!book.value.trim()){book.focus();return}
  if(op==='public'&&!text.value.trim()){text.focus();return}
- if((op==='public'||op==='delete')&&!confirm(op==='public'?'确认公开以下内容？\n'+text.value+'\n'+reply.value:'永久删除这条反馈？'))return;
+ if((op==='public'||op==='delete')&&!confirm(op==='public'?'确认公开以下内容？\n'+book.value+'\n'+text.value+'\n'+reply.value:'永久删除这条反馈？'))return;
  card.inert=true;
  try{
- await api('/rest/v1/rpc/ztb_notes',{op,args:{id:r.id,rev:r.rev,display_text:text.value.trim(),reply:reply.value.trim()}},token);
+ await api('/rest/v1/rpc/ztb_notes',{op,args:{id:r.id,rev:r.rev,public_title:book.value.trim(),display_text:text.value.trim(),reply:reply.value.trim()}},token);
  await loadNotes();message('已处理。')
  }catch(e){if(!expired(e))message(e.message==='409'?'内容已更新，请刷新。':'操作失败，请检查内容及权限。',true)}
  finally{card.inert=false}
