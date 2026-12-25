@@ -22,14 +22,14 @@ async function applicants(){
 import {api as post,paint,defaults} from '../assets/theme.js?v=16';
 function scopes(row,acc={}){
  const group=node(row,'span','','scope');
- const boxes=['题本管理','前端设置'].map((text,i)=>{
+ const boxes=['题本管理','前端设置','反馈审核'].map((text,i)=>{
  const label=node(group,'label',''),box=node(label,'input','');box.type='checkbox';
- box.checked=i?!!acc.can_style:acc.can_books!==false;label.append(text);return box
+ box.checked=i===2?!!acc.can_feedback:i?!!acc.can_style:acc.can_books!==false;label.append(text);return box
  });
  return (op,args)=>{
- const [can_books,can_style]=boxes.map(box=>box.checked);
- if(!can_books&&!can_style){message('请至少选择一项权限。取消全部权限请使用撤销。',true);return}
- if(confirm('确认授予 '+(acc.email||args.email)+' '+[can_books?'题本管理':'',can_style?'前端设置':''].filter(Boolean).join('、')+' 权限？'))run(op,{...args,can_books,can_style})
+ const [can_books,can_style,can_feedback]=boxes.map(box=>box.checked);
+ if(!can_books&&!can_style&&!can_feedback){message('请至少选择一项权限。取消全部权限请使用撤销。',true);return}
+ if(confirm('确认授予 '+(acc.email||args.email)+' '+[can_books?'题本管理':'',can_style?'前端设置':'',can_feedback?'反馈审核':''].filter(Boolean).join('、')+' 权限？'))run(op,{...args,can_books,can_style,can_feedback})
  }
 }
 function preview(){
@@ -67,12 +67,15 @@ document.documentElement.classList.toggle('dark',localStorage.getItem('ztb-theme
 function display(data){
  if(leaving)return;
  $('role').hidden=!data.owner;if(data.owner)applicants();
+ const review=data.owner||data.can_feedback===true;
+ document.querySelector('[data-page="notes"]').hidden=!review;
+ if(!review)$('noteList').replaceChildren();
  const books=data.owner||data.can_books===true,style=data.owner||data.can_style===true;
  document.querySelector('[data-page="books"]').hidden=!books;
  document.querySelector('[data-page="styleForm"]').hidden=!style;
  if(!books){records=[];$('rows').replaceChildren();if($('drawer').open)$('drawer').close()}
- if(shell.hidden||(!books&&current==='books')||(!style&&current==='styleForm')||(!data.owner&&current==='accounts')){
- gate.hidden=true;shell.hidden=false;current='';page(books?'books':'styleForm');if(books)sync()
+ if(shell.hidden||(!books&&current==='books')||(!style&&current==='styleForm')||(!data.owner&&current==='accounts')||(!review&&current==='notes')){
+ gate.hidden=true;shell.hidden=false;current='';page(books?'books':style?'styleForm':'notes');if(books)sync()
  }
  data.style={...defaults,...data.style};
  for(const opt of document.querySelectorAll('#cohort option,[name=year] option')){
@@ -145,7 +148,7 @@ const labels={live:'已上架',draft:'草稿',offline:'已下架'},fields=$('edi
 function page(id){
  if(document.querySelector('[data-page="'+id+'"]')?.hidden||(working&&current)||current===id)return;
  if(current==='styleForm'&&savedStyle){paint(savedStyle);for(const [k,v] of Object.entries(savedStyle))$('styleForm').elements.namedItem(k).value=v;refreshAllChoices();preview()}
- current=id;clearCode();resetDirect();if(id==='accounts')method(false);
+ current=id;clearCode();resetDirect();if(id==='accounts')method(false);if(id==='notes')loadNotes();
  for(const b of document.querySelectorAll('nav button')){const on=b.dataset.page===id;$(b.dataset.page).hidden=!on;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}
  message()
 }
@@ -281,6 +284,7 @@ $('retry').onclick=()=>run('read',{});
 const refreshAccounts=button($('accounts'),'刷新管理员列表',()=>run('read',{}));
 refreshAccounts.type='button';
 $('accounts').insertBefore(refreshAccounts,$('pending').previousElementSibling);
+let noteState='pending',offset=0,sequence=0;
 if(!token||location.hash.includes('access_token=')||location.hash.includes('error='))location.replace('/account/?manage=1'+location.hash);
 else run('read',{});
 
@@ -324,4 +328,46 @@ $('createAdmin').onclick=()=>{
 $('copyLogin').onclick=async()=>{
  try{await navigator.clipboard.writeText(['做题本管理 https://zuotiben.top/manage/','用户名 '+$('createdName').value,'初始密码 '+$('createdPassword').value,'请妥善保管登录信息。'].join('\n'));$('copyLogin').textContent='已复制'}
  catch{message('复制失败，请显示密码后手动复制。',true)}
+};
+
+async function loadNotes(){
+ const ticket=++sequence,list=$('noteList');
+ list.textContent='正在读取…';$('older').disabled=$('newer').disabled=true;
+ try{
+ const rows=await api('/rest/v1/rpc/ztb_notes',{op:'list',args:{state:noteState,offset}},token);
+ if(ticket!==sequence||leaving)return;
+ if(!rows.length&&offset){offset-=20;return loadNotes()}
+ list.replaceChildren();
+ $('notePage').textContent='第 '+(offset/20+1)+' 页';
+ $('older').disabled=!offset;$('newer').disabled=rows.length<=20;
+ if(!rows.length)list.textContent='暂无反馈';
+ for(const r of rows.slice(0,20)){
+ const card=node(list,'article','');
+ node(card,'small',({error:'题本勘误',want:'想要的题本',idea:'其他意见'})[r.kind]+' · '+new Date(r.created).toLocaleString());
+ node(card,'h3',r.subject);node(card,'p',r.body);
+ const text=node(card,'textarea','');text.placeholder='公开摘要（必填，原文不会自动公开）';text.value=r.display_text;text.maxLength=480;
+ const reply=node(card,'textarea','');reply.placeholder='管理员回复（选填）';reply.value=r.reply;reply.maxLength=300;
+ const bar=node(card,'div','','actions');
+ for(const [op,label] of [['public',noteState==='public'?'更新公开内容':'审核并公开'],['closed','不公开处理'],['pending','退回待审'],['delete','删除']]){
+ if(noteState===op&&op!=='public')continue;
+ button(bar,label,async()=>{
+ if(op==='public'&&!text.value.trim()){text.focus();return}
+ if((op==='public'||op==='delete')&&!confirm(op==='public'?'确认公开以下内容？\n'+text.value+'\n'+reply.value:'永久删除这条反馈？'))return;
+ card.inert=true;
+ try{
+ await api('/rest/v1/rpc/ztb_notes',{op,args:{id:r.id,rev:r.rev,display_text:text.value.trim(),reply:reply.value.trim()}},token);
+ await loadNotes();message('已处理。')
+ }catch(e){if(!expired(e))message(e.message==='409'?'内容已更新，请刷新。':'操作失败，请检查内容及权限。',true)}
+ finally{card.inert=false}
+ })
+ }
+ }
+ }catch(e){if(ticket===sequence&&!expired(e))list.textContent='读取失败，请刷新重试。'}
+}
+$('reloadNotes').onclick=loadNotes;
+$('older').onclick=()=>{offset-=20;loadNotes()};
+$('newer').onclick=()=>{offset+=20;loadNotes()};
+for(const tab of $('noteTabs').children)tab.onclick=()=>{
+ for(const t of $('noteTabs').children)t.classList.toggle('chosen',t===tab);
+ noteState=tab.dataset.state;offset=0;loadNotes()
 };

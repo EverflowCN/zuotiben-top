@@ -88,3 +88,5 @@ dialog::backdrop{background:#13141b52;backdrop-filter:blur(3px)}body:has(dialog[
 nav button[hidden]{display:none!important}
 
 .actions .bulk-danger{color:#b63242}.actions{flex-wrap:wrap}.bulk-bar{flex-wrap:wrap}
+#noteTabs{display:flex;gap:5px;flex-wrap:wrap}#noteTabs .chosen{background:var(--red);color:white}#noteList article{border-radius:16px;padding:16px;background:var(--paper);margin:14px 0;border:1px solid var(--line);overflow-wrap:anywhere}#noteList p{white-space:pre-wrap}#noteList textarea{width:100%;margin:5px 0}#noteList .actions{margin-top:10px;display:flex;flex-wrap:wrap}
+@media(max-width:740px){nav{flex-wrap:wrap}nav button{min-width:80px;white-space:nowrap}}

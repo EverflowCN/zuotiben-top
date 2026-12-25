@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>反馈 · 做题本</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8fb;color:#20324a;font:15px/1.65 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:24px 14px}a{color:var(--accent);text-decoration:none}h1,h2{margin:20px 0 8px;letter-spacing:.02em}h1{font-size:26px}h2{font-size:19px}p{margin:5px 0 14px}small,p,output{color:#617288}form,article{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:clamp(14px,4vw,26px);margin:12px 0}button,input,textarea{font:inherit;color:inherit;border:1px solid #d8e1ea;background:#fff;border-radius:10px;padding:10px 14px}button{cursor:pointer}button:disabled{opacity:.55}nav,.line{display:flex;align-items:center;gap:6px;justify-content:space-between}nav button{flex:1;padding:9px 2px;font-size:14px}button[aria-pressed=true],#send{background:var(--accent,#3979b9);color:white;border-color:transparent}label{display:block;margin:15px 0 4px;font-weight:600}input,textarea{width:100%;font-size:16px}textarea{resize:vertical}output{display:block;margin-top:8px}article div,blockquote{white-space:pre-wrap;overflow-wrap:anywhere}blockquote{border-left:3px solid var(--accent);background:#f4f8fd;padding:10px;margin:12px 0 0}#refresh{font-size:13px;padding:6px 12px}#send{min-width:104px}
+</style></head><body><main>
+<a href="/">← 返回做题本</a><h1>反馈与心愿单</h1><p>无需登录。原文仅供审核，管理员可整理后公开展示并回复。</p>
+<form><nav aria-label="反馈类型"><button type="button">题本勘误</button><button type="button">想要的题本</button><button type="button">其他意见</button></nav>
+<label for="subject"></label><input id="subject" required maxlength="80">
+<label for="body"></label><textarea id="body" rows="4" required minlength="3" maxlength="400"></textarea>
+<input id="website" hidden tabindex="-1" autocomplete="off">
+<div class="line"><small>请勿填写联系方式、网址或个人信息。</small><small id="count">0/400</small></div>
+<div class="line"><small>每分钟 1 条 · 每天 5 条</small><button id="send">提交反馈</button></div>
+<output role="status"></output></form>
+<div class="line"><h2>近期公开反馈</h2><button id="refresh">刷新</button></div><section aria-live="polite"></section>
+</main><script type="module" src="wall.js"></script></body></html>
