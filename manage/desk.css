@@ -90,3 +90,42 @@ nav button[hidden]{display:none!important}
 .actions .bulk-danger{color:#b63242}.actions{flex-wrap:wrap}.bulk-bar{flex-wrap:wrap}
 #noteTabs{display:flex;gap:5px;flex-wrap:wrap}#noteTabs .chosen{background:var(--red);color:white}#noteList article{border-radius:16px;padding:16px;background:var(--paper);margin:14px 0;border:1px solid var(--line);overflow-wrap:anywhere}#noteList p{white-space:pre-wrap}#noteList textarea{width:100%;margin:5px 0}#noteList .actions{margin-top:10px;display:flex;flex-wrap:wrap}
 @media(max-width:740px){nav{flex-wrap:wrap}nav button{min-width:80px;white-space:nowrap}}
+
+
+/* Editor: a fixed title and action bar, with the form independently scrollable. */
+#drawer{width:min(520px,100%);height:100dvh;max-height:100dvh;overflow:hidden;border-left:1px solid var(--line);box-shadow:-12px 0 40px #11182716}
+#editor{height:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0}
+#editor header,#editor footer{position:static;z-index:auto;margin:0;background:var(--paper);padding:18px 24px}
+#editor header{gap:12px}
+#editor footer{display:grid;gap:12px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+#editor #error{margin:0}
+#editor #error:empty{display:none}
+#editor #cancel{flex:none}
+#editor #submit{min-height:44px}
+.drawer-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding-block:16px;padding:22px 24px;display:flex;flex-direction:column;gap:18px}
+#editor .drawer-body>*,#editor .drawer-body label,#editor .drawer-body p{margin:0;min-width:0}
+#editor .drawer-body>*{flex:none}
+#editor .drawer-body label :is(input:not([type=checkbox]),textarea,select){margin-top:7px}
+#editor .drawer-body :is(input:not([type=checkbox]),textarea){max-width:100%;min-height:44px}
+#editor .drawer-body textarea{min-height:96px;resize:vertical}
+#editor .drawer-body .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+#editor .choice-group{gap:7px;margin-top:7px}
+#editor .choice-group button{min-height:36px;padding:7px 11px}
+.drawer-links{display:grid;gap:12px}
+.drawer-links h3{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;font-size:14px;font-weight:650}
+.drawer-links h3 small{font-weight:400}
+#links{display:grid;gap:12px}
+#links>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+#links>div>input{min-width:0;border-radius:10px}
+#links>div>input:nth-child(1){grid-area:1/1}
+#links>div>input:nth-child(2){grid-area:2/1/3/3}
+#links>div>input:nth-child(3){grid-area:3/1/4/3}
+#links>div>button{grid-area:1/2;min-height:40px;padding:8px 10px;color:var(--muted);border-radius:10px}
+#links>div>button:hover{color:var(--danger)}
+#editor #plus{width:100%;border-style:dashed;border-radius:12px;color:var(--accent);min-height:42px;white-space:normal}
+#editor .drawer-pin{align-items:end}
+#editor .pin-toggle{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+#editor .pin-toggle input{width:18px;height:18px;flex:none;margin:0}
+#editor .drawer-hint{color:var(--muted);font-size:12px;line-height:1.65;padding:10px 12px;background:var(--bg);border-radius:10px}
+@media(max-width:600px){#drawer{width:100%;border-left:0}#editor .drawer-body{padding:18px 16px;gap:16px}#editor header,#editor footer{padding:15px 16px}#editor footer{padding-bottom:max(15px,env(safe-area-inset-bottom))}}
+@media(max-width:420px){#editor .drawer-body .pair:not(.drawer-pin){grid-template-columns:1fr}#editor .drawer-body .drawer-pin{gap:10px}#links>div{padding:10px;gap:8px}#links>div>button{font-size:13px}}

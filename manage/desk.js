@@ -221,7 +221,7 @@ async function sync(args){
 function edit(b){
  if(busy)return;selected=b;$('editor').reset();$('error').textContent='';$('editTitle').textContent=b?'编辑题本':'新增题本';
  if(b){for(const k of ['name','year','state','type','category','url','priority','jieshao'])fields.namedItem(k).value=b[k]??'';fields.namedItem('pinned').checked=b.pinned}
- links.load(b?.url);refreshAllChoices();$('drawer').showModal();$('drawer').scrollTop=0;fields.namedItem('name').focus()
+ links.load(b?.url);refreshAllChoices();$('drawer').showModal();$('drawerBody').scrollTop=0;fields.namedItem('name').focus({preventScroll:true})
 }
 $('editor').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));try{data.url=links.save()}catch(err){$("error").textContent=err.message;return}data.pinned=fields.namedItem('pinned').checked;
  if(!data.name.trim()){$('error').textContent='请填写题本名称';return}
