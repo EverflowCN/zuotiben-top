@@ -1,5 +1,5 @@
-import {api} from '../assets/theme.js?v=21'
-import {catalog} from '../assets/catalog.js?v=21'
+import {api} from '../assets/theme.js?v=23'
+import {catalog} from '../assets/catalog.js?v=23'
 const $=s=>document.querySelector(s),tabs=[...document.querySelectorAll('nav button')],box=$('section'),title=$('#subject'),body=$('#body'),out=$('output'),modal=$('dialog'),search=$('#search'),chapter=$('#chapter')
 const options=[
  ['error','勘误列表','提交勘误','描述题目中的错误和建议修改内容…'],
@@ -74,20 +74,23 @@ $('#open').onclick=()=>{
 function cancel(){drafts[current]=[title.value,body.value,chapter.value,subject,material];modal.close()}
 $('#close').onclick=$('#cancel').onclick=cancel
 modal.oncancel=e=>{e.preventDefault();if(!$('form').inert)cancel()}
+let retryAt=0
 $('form').onsubmit=async e=>{
  e.preventDefault();const form=e.target
+ if(form.inert)return
+ if(Date.now()<retryAt){out.textContent='请等 '+Math.ceil((retryAt-Date.now())/1000)+' 秒再试。';return}
  if(!title.value.trim()||body.value.trim().length<3||(!current&&!chapter.value.trim())){out.textContent='请补全信息，说明至少 3 字。';return}
  form.inert=true;out.textContent='正在提交…'
  try{
  await rpc('submit',{kind:options[current][0],subject:title.value.trim(),body:body.value.trim(),category:current===2?'其他':subject,material:current===2?'其他':material,chapter:current?'':chapter.value.trim(),device,website:$('#website').value})
  drafts[current]=null;modal.close();el(box,'p','已收到，等待审核。无需重复提交。').setAttribute('role','status')
- }catch(e){out.textContent=({'400':'请去掉联系方式、链接或标签。','429':'内容重复或提交过于频繁。','503':'反馈箱已满，请稍后再试。'})[e.message]||'提交未确认，请稍后重试。'}
+ }catch(e){if(e.message==="429")retryAt=Date.now()+60000;out.textContent=({'400':'请去掉联系方式、链接或标签。','429':'内容重复或提交过于频繁。','503':'服务繁忙，请稍后再试。'})[e.message]||'提交未确认，请稍后重试。'}
  finally{form.inert=false}
 }
 async function load(){
  $('#refresh').disabled=true;box.textContent='加载数据中…'
  try{rows=(await rpc('wall')).map(r=>({category:'其他',material:'其他',...r}));render()}
  catch{box.textContent='暂时无法加载，请刷新重试。'}
- finally{$('#refresh').disabled=false}
+ finally{setTimeout(()=>$('#refresh').disabled=false,5000)}
 }
 $('#refresh').onclick=load;show(0);load()

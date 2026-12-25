@@ -19,7 +19,7 @@ async function applicants(){
  }
  }catch{box.textContent='申请列表读取失败，请刷新重试。'}
 }
-import {api as post,paint,defaults} from '../assets/theme.js?v=21';
+import {api as post,paint,defaults} from '../assets/theme.js?v=23';
 function scopes(row,acc={}){
  const group=node(row,'span','','scope');
  const boxes=['题本管理','前端设置','反馈审核'].map((text,i)=>{
@@ -255,8 +255,10 @@ function updateBulk(){const trash=filter==='trash';offlineBtn.hidden=liveBtn.hid
 async function bulkState(state){
  if(busy||leaving)return;const ids=visibleMatches.filter(b=>checked.has(b.id)&&b.state!==state).map(b=>b.id);if(!ids.length||!confirm('确认'+(state==='offline'?'下架':'公开上架')+' '+ids.length+' 份题本？操作范围包含筛选结果的所有分页。'))return;
  busy=true;updateBulk();$('rows').inert=true;$('refresh').disabled=true;$('add').disabled=true;let done=0,failed=false;
- try{records=await api('/rest/v1/rpc/ztb_books',{op:'list',args:{}},token);
- for(const id of ids){if(leaving)break;const b=records.find(r=>r.id===id);if(!b)throw Error('missing');if(b.state!==state)records=await api('/rest/v1/rpc/ztb_books',{op:'save',args:{...b,state}},token);checked.delete(id);done++;bulkCount.textContent='处理中 '+done+' / '+ids.length}
+ try{
+ const targets=new Set(ids),items=visibleMatches.filter(b=>targets.has(b.id)).map(({id,rev})=>({id,rev}))
+ records=await api('/rest/v1/rpc/ztb_books',{op:'bulk_state',args:{state,items}},token)
+ ids.forEach(id=>checked.delete(id));done=ids.length
  }catch(e){failed=true;if(expired(e))return;try{records=await api('/rest/v1/rpc/ztb_books',{op:'list',args:{}},token)}catch{}}
  finally{busy=false;$('rows').inert=false;$('refresh').disabled=false;$('add').disabled=false;if(!leaving){options();render();message(failed?'已确认 '+done+' / '+ids.length+' 份，操作中断，请刷新核对后重试。':'已处理 '+done+' 份题本。',failed)}}
 }
