@@ -171,3 +171,17 @@ nav button[hidden]{display:none!important}
  #books .actions button{padding:8px}
  #books .bulk-bar button{padding:7px 8px}
 }
+
+.review-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.review-tools input[type=search]{flex:1 1 220px;min-width:0;max-width:100%;margin:0}
+#noteKinds [aria-pressed=true],#people .modified,#trashInfo{background:var(--tint);color:var(--accent)}
+#people .modified,#trashInfo{border-radius:12px;padding:12px}
+#people .scope label{border-radius:9px;padding:6px 8px;background:var(--bg)}
+#people .scope label:has(:checked){color:var(--accent);box-shadow:inset 0 0 0 1px currentColor}
+.note-preview{padding:12px;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--bg)}
+.note-preview summary{cursor:pointer;color:var(--accent)}
+.note-preview strong{display:block;margin-top:10px}
+.note-preview p{margin:6px 0;overflow-wrap:anywhere}
+#noteList article>input{width:100%;min-width:0}
+#trashInfo{margin:10px 0}
+@media(prefers-reduced-motion:no-preference){.note-preview[open] strong,#people .modified{animation:deskRise .18s ease-out}}

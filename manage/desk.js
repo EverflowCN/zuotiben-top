@@ -96,8 +96,27 @@ function display(data){
  const row=document.createElement('div'),btn=document.createElement('button');
  const label=acc.email.replace(/@admin\.zuotiben\.invalid$/,'');row.textContent=label===acc.email?label:label+' · 用户名登录';btn.type='button';btn.textContent='撤销';
  btn.onclick=()=>{if(confirm('撤销 '+label+' 的管理权限？'))run('revoke',{uid:acc.uid})};const save=scopes(row,acc);button(row,'保存权限',()=>save('scopes',{uid:acc.uid})).type='button';row.append(btn);$('people').append(row);
+ const boxes=[...row.querySelectorAll('input[type=checkbox]')],saved=boxes.map(b=>b.checked);
+ const apply=btn.previousElementSibling;
+ const reset=button(row,'还原勾选',()=>{boxes.forEach((b,i)=>b.checked=saved[i]);dirty()});
+ reset.type='button';
+ function dirty(){
+  const changed=boxes.some((b,i)=>b.checked!==saved[i]);
+  row.classList.toggle('modified',changed);apply.disabled=!changed;reset.hidden=!changed;
+  apply.textContent=changed?'保存权限':'已保存'
  }
+ boxes.forEach(b=>b.onchange=dirty);dirty();
+ row.dataset.account=label.toLowerCase();
+  }
+ filterAdmins()
 }
+function filterAdmins(){
+ const query=$('adminSearch').value.trim().toLowerCase(),rows=$('people').querySelectorAll('[data-account]');
+ let count=0;
+ for(const row of rows){row.hidden=!row.dataset.account.includes(query);if(!row.hidden)count++}
+ $('adminCount').textContent='显示 '+count+' / '+rows.length+' 位管理员'
+}
+$('adminSearch').oninput=filterAdmins;
 async function run(op,args){if(working||leaving)return;
  working=true;clearCode();const origin=current;let provisioned=false;
  if(op==='read'&&shell.hidden){$('retry').hidden=true;gate.firstElementChild.textContent='正在核对管理权限…'}
@@ -171,7 +190,10 @@ function render(){
  for(const btn of $('stats').children){
  const k=btn.dataset.filter;btn.lastElementChild.textContent=counts[k];btn.classList.toggle('chosen',filter===k);btn.setAttribute('aria-pressed',String(filter===k))
  }
- const rows=pool.filter(b=>match(b,filter));visibleMatches=rows;
+ const rows=pool.filter(b=>match(b,filter));
+ $('trashInfo').hidden=filter!=='trash';
+ if(filter==='trash')rows.sort((a,b)=>Date.parse(b.deleted_at)-Date.parse(a.deleted_at));
+ visibleMatches=rows;
  for(const id of checked)if(!rows.some(b=>b.id===id))checked.delete(id);
  const pages=Math.max(1,Math.ceil(rows.length/10));num=Math.min(num,pages);updateBulk();
  const content=document.createDocumentFragment();
@@ -303,7 +325,7 @@ function refreshAllChoices(){for(const select of choiceGroups.keys())refreshChoi
 for(const select of document.querySelectorAll('select')){const group=document.createElement('div');group.className='choice-group';group.setAttribute('role','group');group.setAttribute('aria-label',select.getAttribute('aria-label')||select.closest('label')?.firstChild?.textContent?.trim()||select.name);select.after(group);select.hidden=true;choiceGroups.set(select,group);refreshChoices(select)}
 
 function clearCode(){$('fresh').hidden=true;$('newcode').value='';$('recipient').textContent=''}
-$('accounts').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(!$('direct').hidden)$('createAdmin').click();else if(!$('mail').hidden)$('accounts').requestSubmit()}};
+$('accounts').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='adminSearch'){e.preventDefault();return}if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(!$('direct').hidden)$('createAdmin').click();else if(!$('mail').hidden)$('accounts').requestSubmit()}};
 $('issue').onclick=async()=>{
  const field=$('accounts').elements.namedItem('email');if(!field.reportValidity())return;
  const email=field.value.trim().toLowerCase();
@@ -364,7 +386,24 @@ $('copyLogin').onclick=async()=>{
  catch{message('复制失败，请显示密码后手动复制。',true)}
 };
 
+let noteKind='';
+function filterNotes(){
+ const query=$('noteSearch').value.trim().toLowerCase(),cards=$('noteList').querySelectorAll('article');
+ let shown=0;
+ for(const card of cards){
+  card.hidden=!!(noteKind&&noteKind!==card.dataset.kind)||!card.searchText.includes(query);
+  if(!card.hidden)shown++
+ }
+ $('noteCount').textContent='本页 '+shown+' / '+cards.length+' 条'
+}
+$('noteSearch').oninput=filterNotes;
+for(const btn of $('noteKinds').children)btn.onclick=()=>{
+ noteKind=btn.dataset.kind;
+ for(const item of $('noteKinds').children)item.setAttribute('aria-pressed',String(item===btn));
+ filterNotes()
+};
 async function loadNotes(){
+ $('noteCount').textContent='';
  const ticket=++sequence,list=$('noteList');
  list.textContent='正在读取…';$('older').disabled=$('newer').disabled=true;
  try{
@@ -377,11 +416,23 @@ async function loadNotes(){
  if(!rows.length)list.textContent='暂无反馈';
  for(const r of rows.slice(0,20)){
  const card=node(list,'article','');
+ card.dataset.kind=r.kind;
+ card.searchText=[r.subject,r.category,r.material,r.chapter,r.body].join(' ').toLowerCase();
  node(card,'small',({error:'题本勘误',want:'想要的题本',idea:'其他意见'})[r.kind]+' · '+new Date(r.created).toLocaleString());
  node(card,'h3',r.subject);node(card,'small',[r.category,r.material,r.chapter].filter(Boolean).join(' · '));node(card,'p',r.body);
  const book=node(card,'input','');book.placeholder='公开书名或主题（请核对，勿含隐私）';book.value=r.public_title||'';book.maxLength=80;
  const text=node(card,'textarea','');text.placeholder='公开摘要（必填，原文不会自动公开）';text.value=r.display_text;text.maxLength=480;
  const reply=node(card,'textarea','');reply.placeholder='管理员回复（选填）';reply.value=r.reply;reply.maxLength=300;
+ const preview=node(card,'details','','note-preview');
+ node(preview,'summary','预览将公开的内容');
+ const heading=node(preview,'strong',''),summary=node(preview,'p',''),response=node(preview,'p','');
+ function updatePreview(){
+  heading.textContent=book.value.trim()||'尚未填写公开标题';
+  summary.textContent=text.value.trim()||'尚未填写公开摘要';
+  response.textContent=reply.value.trim()?'管理员回复 · '+reply.value.trim():''
+ }
+ for(const field of [book,text,reply]){field.setAttribute('aria-label',field.placeholder);field.oninput=updatePreview}
+ updatePreview();
  const bar=node(card,'div','','actions');
  for(const [op,label] of [['public',noteState==='public'?'更新公开内容':'审核并公开'],['closed','不公开处理'],['pending','退回待审'],['delete','删除']]){
  if(noteState===op&&op!=='public')continue;
@@ -398,6 +449,7 @@ async function loadNotes(){
  })
  }
  }
+ filterNotes();
  }catch(e){if(ticket===sequence&&!expired(e))list.textContent='读取失败，请刷新重试。'}
 }
 $('reloadNotes').onclick=loadNotes;
