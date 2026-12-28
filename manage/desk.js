@@ -48,7 +48,9 @@ function message(text='',error=false){
  clearTimeout(noticeTimer);msg.toggleAttribute('data-error',error);msg.textContent=text;
  if(text&&!error)noticeTimer=setTimeout(()=>msg.textContent='',3500);
 }
+const noteDrafts=new Map();
 function conceal(){
+ noteDrafts.clear();
  shell.hidden=true;clearCode();resetDirect();if($('drawer').open)$('drawer').close();
 }
 function leave(){
@@ -169,6 +171,7 @@ function page(id){
  if(current==='styleForm'&&savedStyle){paint(savedStyle);for(const [k,v] of Object.entries(savedStyle))$('styleForm').elements.namedItem(k).value=v;refreshAllChoices();preview()}
  current=id;clearCode();resetDirect();if(id==='accounts')method(false);if(id==='notes')loadNotes();
  for(const b of document.querySelectorAll('nav button')){const on=b.dataset.page===id;$(b.dataset.page).hidden=!on;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}
+ if(motion())$(id).animate([{opacity:.45,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:180,easing:'ease-out'});
  message()
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
@@ -193,6 +196,7 @@ function render(){
  const rows=pool.filter(b=>match(b,filter));
  $('trashInfo').hidden=filter!=='trash';
  if(filter==='trash')rows.sort((a,b)=>Date.parse(b.deleted_at)-Date.parse(a.deleted_at));
+ if(rows.length!==visibleMatches.length||rows.some((b,i)=>b.id!==visibleMatches[i].id||b.rev!==visibleMatches[i].rev))previousSelection=null;
  visibleMatches=rows;
  for(const id of checked)if(!rows.some(b=>b.id===id))checked.delete(id);
  const pages=Math.max(1,Math.ceil(rows.length/10));num=Math.min(num,pages);updateBulk();
@@ -202,7 +206,7 @@ function render(){
  for(const b of rows.slice((num-1)*10,num*10)){
  const row=node(content,'div','','row'),info=node(row,'div','','info'),name=node(info,'strong','');
  row.dataset.id=b.id;
- const pick=document.createElement('input');pick.type='checkbox';pick.checked=checked.has(b.id);pick.setAttribute('aria-label','选择 '+b.name);pick.onchange=()=>{if(pick.checked)checked.add(b.id);else checked.delete(b.id);updateBulk()};row.prepend(pick);
+ const pick=document.createElement('input');pick.type='checkbox';pick.checked=checked.has(b.id);pick.setAttribute('aria-label','选择 '+b.name);pick.onchange=()=>{rememberSelection();if(pick.checked)checked.add(b.id);else checked.delete(b.id);updateBulk()};row.prepend(pick);
  if(b.pinned)node(name,'span','置顶 '+b.priority,'pin');name.append(b.name);
  node(info,'small',[b.year===2026?savedStyle.new_label:savedStyle.old_label,b.category||'未分类',b.type,b.url?'有链接':'缺少链接',b.created_at.slice(0,10)].filter(Boolean).join(' · '));
  const detail=node(info,'details','','book-detail');
@@ -269,7 +273,7 @@ $('missingLinks').onclick=()=>{
 };
 $('resetBooks').onclick=()=>{
  for(const key of ['cohort','category','query'])$(key).value='';
- $('missingLinks').dataset.on='0';filter='';num=1;checked.clear();refreshAllChoices();render()
+ $('missingLinks').dataset.on='0';filter='';num=1;previousSelection=null;checked.clear();refreshAllChoices();render()
 };
 for(const btn of document.querySelectorAll('#bookJump button')){
  btn.onclick=()=>{
@@ -278,14 +282,23 @@ for(const btn of document.querySelectorAll('#bookJump button')){
  }
 }
 const pageRows=()=>visibleMatches.slice((num-1)*10,num*10);
+let previousSelection=null;
+function rememberSelection(){previousSelection=new Set(checked)}
+const undoSelection=button(bulkBar,'撤销勾选',()=>{
+ if(!previousSelection||busy)return;
+ checked.clear();
+ for(const id of previousSelection)checked.add(id);
+ previousSelection=null;render()
+});
+undoSelection.hidden=true;
 const pageBtn=button(bulkBar,'选本页',()=>{
- const page=pageRows(),remove=page.every(b=>checked.has(b.id));
+ rememberSelection();const page=pageRows(),remove=page.every(b=>checked.has(b.id));
  for(const b of page)if(remove)checked.delete(b.id);else checked.add(b.id);
  render()
 });
-const allBtn=button(bulkBar,'正选 / 全选',()=>{visibleMatches.forEach(b=>checked.add(b.id));render()});
-const invertBtn=button(bulkBar,'反选',()=>{visibleMatches.forEach(b=>checked.has(b.id)?checked.delete(b.id):checked.add(b.id));render()});
-const clearBtn=button(bulkBar,'取消选择',()=>{checked.clear();render()});
+const allBtn=button(bulkBar,'正选 / 全选',()=>{rememberSelection();visibleMatches.forEach(b=>checked.add(b.id));render()});
+const invertBtn=button(bulkBar,'反选',()=>{rememberSelection();visibleMatches.forEach(b=>checked.has(b.id)?checked.delete(b.id):checked.add(b.id));render()});
+const clearBtn=button(bulkBar,'取消选择',()=>{rememberSelection();checked.clear();render()});
 const offlineBtn=button(bulkBar,'一键下架',()=>bulkState('offline'),'bulk-danger');
 const liveBtn=button(bulkBar,'批量上架',()=>bulkState('live'));
 const trashBtn=button(bulkBar,'批量删除',()=>moveBooks(visibleMatches.filter(b=>checked.has(b.id)),filter==='trash'),'bulk-danger');
@@ -302,6 +315,7 @@ async function moveBooks(rows,restore){
 }
 for(const action of [clearBtn,offlineBtn,liveBtn,trashBtn])action.classList.add("selection-action");
 function updateBulk(){
+ undoSelection.hidden=!previousSelection;undoSelection.disabled=busy;
  const page=pageRows();
  pageBtn.disabled=busy||!page.length;
  pageBtn.textContent=page.length&&page.every(b=>checked.has(b.id))?'取消本页':'选本页';
@@ -423,10 +437,24 @@ async function loadNotes(){
  const book=node(card,'input','');book.placeholder='公开书名或主题（请核对，勿含隐私）';book.value=r.public_title||'';book.maxLength=80;
  const text=node(card,'textarea','');text.placeholder='公开摘要（必填，原文不会自动公开）';text.value=r.display_text;text.maxLength=480;
  const reply=node(card,'textarea','');reply.placeholder='管理员回复（选填）';reply.value=r.reply;reply.maxLength=300;
+ const draftKey=JSON.stringify([r.id,r.rev,noteState]);
+ const fields=[book,text,reply],original=fields.map(el=>el.value);
+ const draft=noteDrafts.get(draftKey);
+ if(draft)fields.forEach((el,i)=>el.value=draft[i]);
+ const meter=node(card,'div','','note-meter');
+ const counter=node(meter,'small','');
+ const discard=button(meter,'还原原稿',()=>{
+  fields.forEach((el,i)=>el.value=original[i]);updatePreview()
+ });
  const preview=node(card,'details','','note-preview');
  node(preview,'summary','预览将公开的内容');
  const heading=node(preview,'strong',''),summary=node(preview,'p',''),response=node(preview,'p','');
  function updatePreview(){
+  const changed=fields.some((el,i)=>el.value!==original[i]);
+  if(changed)noteDrafts.set(draftKey,fields.map(el=>el.value));else noteDrafts.delete(draftKey);
+  discard.hidden=!changed;
+  counter.textContent='摘要 '+text.value.length+'/480 · 回复 '+reply.value.length+'/300'+(changed?' · 未提交，刷新网页会丢失':'');
+ 
   heading.textContent=book.value.trim()||'尚未填写公开标题';
   summary.textContent=text.value.trim()||'尚未填写公开摘要';
   response.textContent=reply.value.trim()?'管理员回复 · '+reply.value.trim():''
@@ -443,7 +471,7 @@ async function loadNotes(){
  card.inert=true;
  try{
  await api('/rest/v1/rpc/ztb_notes',{op,args:{id:r.id,rev:r.rev,public_title:book.value.trim(),display_text:text.value.trim(),reply:reply.value.trim()}},token);
- await loadNotes();message('已处理。')
+ noteDrafts.delete(draftKey);if(ticket===sequence)await loadNotes();message('已处理。')
  }catch(e){if(!expired(e))message(e.message==='409'?'内容已更新，请刷新。':'操作失败，请检查内容及权限。',true)}
  finally{card.inert=false}
  })
@@ -459,3 +487,31 @@ for(const tab of $('noteTabs').children)tab.onclick=()=>{
  for(const t of $('noteTabs').children)t.classList.toggle('chosen',t===tab);
  noteState=tab.dataset.state;offset=0;loadNotes()
 };
+
+document.addEventListener('keydown',event=>{
+ if(event.defaultPrevented||event.isComposing||event.altKey||event.ctrlKey||event.metaKey||shell.hidden||$('drawer').open)return;
+ if(event.target.closest?.('input,textarea,select,[contenteditable]'))return;
+ const search={books:'query',accounts:'adminSearch',notes:'noteSearch'}[current];
+ if(event.key==='/'&&search){event.preventDefault();$(search).focus();$(search).select()}
+});
+// Slide a non-interactive accent between options on the same line.
+document.addEventListener('click',event=>{
+ const target=event.target.closest?.('button');
+ const group=target?.parentElement;
+ if(!group?.matches('#noteKinds,#noteTabs,#stats,.choice-group,nav')||target.disabled||!motion())return;
+ const old=group.querySelector('button[aria-pressed=true],button.chosen,button.active');
+ if(!old||old===target)return;
+ const a=old.getBoundingClientRect(),b=target.getBoundingClientRect();
+ if(!a.width||!b.width)return;
+ const horizontal=Math.abs(a.top-b.top)<8;
+ if(!horizontal&&Math.abs(a.left-b.left)>8)return;
+ const mark=document.createElement('span');mark.className='desk-glide';mark.setAttribute('aria-hidden','true');
+ const host=group.closest('dialog')||document.body;
+ const frame={left:0,top:0};
+ const rect=r=>horizontal?{left:r.left+8-frame.left,top:r.bottom-4-frame.top,width:Math.max(4,r.width-16),height:3}:{left:r.left+2-frame.left,top:r.top+6-frame.top,width:3,height:Math.max(4,r.height-12)};
+ const from=rect(a),to=rect(b);
+ const style=r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v+'px']));
+ host.append(mark);
+ const anim=mark.animate([{...style(from),opacity:.8},{...style(to),opacity:1,offset:.75},{...style(to),opacity:0}],{duration:320,easing:'cubic-bezier(.2,.7,.3,1)'});
+ anim.onfinish=anim.oncancel=()=>mark.remove()
+},true);
