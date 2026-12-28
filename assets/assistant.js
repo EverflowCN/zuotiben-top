@@ -1,4 +1,4 @@
-import {controls} from './links.js?v=18';
+import {controls} from './links.js?v=29';
 import {readSite,subscribeSite} from './theme.js?v=23';
 const host=document.createElement('aside');
 document.body.append(host);

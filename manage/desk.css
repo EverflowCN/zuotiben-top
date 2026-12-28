@@ -129,3 +129,18 @@ nav button[hidden]{display:none!important}
 #editor .drawer-hint{color:var(--muted);font-size:12px;line-height:1.65;padding:10px 12px;background:var(--bg);border-radius:10px}
 @media(max-width:600px){#drawer{width:100%;border-left:0}#editor .drawer-body{padding:18px 16px;gap:16px}#editor header,#editor footer{padding:15px 16px}#editor footer{padding-bottom:max(15px,env(safe-area-inset-bottom))}}
 @media(max-width:420px){#editor .drawer-body .pair:not(.drawer-pin){grid-template-columns:1fr}#editor .drawer-body .drawer-pin{gap:10px}#links>div{padding:10px;gap:8px}#links>div>button{font-size:13px}}
+
+.link-order{grid-column:1/-1;display:flex;align-items:center;gap:6px}
+.link-order button{min-height:36px;padding:5px 10px;font-size:13px}
+.link-order button:first-child{cursor:grab;touch-action:none;user-select:none;margin-right:auto;color:var(--accent)}
+#links .sorting{opacity:.65}
+#links .insert-before{box-shadow:0 -3px #498bd4}
+#links .insert-after{box-shadow:0 3px #498bd4}
+.bulk-bar.has-selection{position:sticky;top:8px;z-index:4;background:var(--paper);box-shadow:0 6px 24px #193e7021;border-color:#91bae5}
+@media(prefers-reduced-motion:no-preference){
+.choice-group button,.bulk-bar button,.link-order button{transition:background-color .18s,color .18s,scale .15s}
+.choice-group button:active,.bulk-bar button:active{scale:.96}
+.bulk-bar.has-selection,#drawer[open],#links>div{animation:deskRise .2s ease-out}
+@keyframes deskRise{from{opacity:.5;translate:0 8px}}
+@media(max-width:600px){#drawer[open]{animation:mobileSheet .25s ease-out}@keyframes mobileSheet{from{translate:0 20%}}}
+}

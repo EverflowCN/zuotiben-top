@@ -84,6 +84,7 @@
   };
 })();
 </script>
+  <script type="importmap">{"imports":{"./assets/links.js?v=18":"./assets/links.js?v=29"}}</script>
   <script type="module" src="assets/index.js?v=23"></script>
 <script>if(location.hash==='#/admin')location.replace('/manage/')</script>
 <script type="module" src="assets/theme.js?v=23"></script>
@@ -98,9 +99,14 @@ html[data-density=compact] .resource-card{padding:9px}
 #root button span:empty{display:none}#root button span{overflow-wrap:anywhere}
 #root footer{overflow-wrap:anywhere}
 .resource-card div{min-width:0}.card-links{margin-top:10px;font-size:13px}.card-links a{padding:7px 10px;border:1px solid #d4e3f4;border-radius:9px;color:var(--accent);font-weight:600;overflow-wrap:anywhere}.card-links button{font-weight:600}.card-links a:hover,.card-links button:hover{filter:brightness(.93)}.card-links input{font-size:16px}
-</style></head>
+</style><style>@media(prefers-reduced-motion:no-preference){
+.resource-page button{transition:background-color .18s,color .18s,scale .14s}
+.resource-page button:active{scale:.96}
+.resource-card{animation:cardIn .22s ease-out}
+@keyframes cardIn{from{opacity:.45;translate:0 5px}}
+}</style></head>
 <body>
   <p hidden id="catalog-error" style="padding:16px;text-align:center">资料服务暂不可用。<button type="button" onclick="location.reload()">重新加载</button></p><div id="root"></div>
   <noscript>请启用 JavaScript 以浏览此页面。</noscript>
-  <script type="module" src="assets/assistant.js?v=23"></script>
+  <script type="module" src="assets/assistant.js?v=29"></script>
 </body></html>
