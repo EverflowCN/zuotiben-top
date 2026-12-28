@@ -494,24 +494,3 @@ document.addEventListener('keydown',event=>{
  const search={books:'query',accounts:'adminSearch',notes:'noteSearch'}[current];
  if(event.key==='/'&&search){event.preventDefault();$(search).focus();$(search).select()}
 });
-// Slide a non-interactive accent between options on the same line.
-document.addEventListener('click',event=>{
- const target=event.target.closest?.('button');
- const group=target?.parentElement;
- if(!group?.matches('#noteKinds,#noteTabs,#stats,.choice-group,nav')||target.disabled||!motion())return;
- const old=group.querySelector('button[aria-pressed=true],button.chosen,button.active');
- if(!old||old===target)return;
- const a=old.getBoundingClientRect(),b=target.getBoundingClientRect();
- if(!a.width||!b.width)return;
- const horizontal=Math.abs(a.top-b.top)<8;
- if(!horizontal&&Math.abs(a.left-b.left)>8)return;
- const mark=document.createElement('span');mark.className='desk-glide';mark.setAttribute('aria-hidden','true');
- const host=group.closest('dialog')||document.body;
- const frame={left:0,top:0};
- const rect=r=>horizontal?{left:r.left+8-frame.left,top:r.bottom-4-frame.top,width:Math.max(4,r.width-16),height:3}:{left:r.left+2-frame.left,top:r.top+6-frame.top,width:3,height:Math.max(4,r.height-12)};
- const from=rect(a),to=rect(b);
- const style=r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v+'px']));
- host.append(mark);
- const anim=mark.animate([{...style(from),opacity:.8},{...style(to),opacity:1,offset:.75},{...style(to),opacity:0}],{duration:320,easing:'cubic-bezier(.2,.7,.3,1)'});
- anim.onfinish=anim.oncancel=()=>mark.remove()
-},true);

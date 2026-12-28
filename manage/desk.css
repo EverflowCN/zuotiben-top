@@ -186,7 +186,6 @@ nav button[hidden]{display:none!important}
 #trashInfo{margin:10px 0}
 @media(prefers-reduced-motion:no-preference){.note-preview[open] strong,#people .modified{animation:deskRise .18s ease-out}}
 
-.desk-glide{position:fixed;pointer-events:none;background:var(--accent);border-radius:8px;z-index:100}
 .note-meter{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:6px 0}
 .note-meter button{padding:6px 10px;font-size:13px}
 #notes .note-meter:has(button:not([hidden])) small{color:var(--accent)}
