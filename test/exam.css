@@ -17,16 +17,25 @@ html:has(#examIntro[open]){overflow:hidden}
 #examIntro .stamp{font-size:14px;color:#366da6;letter-spacing:.12em;font-weight:600}
 #examIntro h1{font-size:clamp(22px,6vw,50px);letter-spacing:.01em;font-weight:700;margin:18px 0 40px;line-height:1.45;min-height:1.45em}
 #examIntro h1 i{display:inline-block;width:3px;height:.96em;vertical-align:-.08em;background:#4188cb;animation:caret .85s steps(1) infinite}
-#digits{display:flex;align-items:center;justify-content:center;gap:clamp(5px,2vw,16px)}
-#digits div{width:clamp(57px,19vw,126px);padding:clamp(10px,3vw,20px) 0;background:white;border:1px solid #dbe7f3;border-radius:clamp(12px,3vw,20px);box-shadow:0 8px 24px #22588a0b;font-size:13px;color:#60778f}
-#digits div:first-child{background:#3679bb;color:white;border-color:#3679bb;width:clamp(80px,25vw,160px)}
-#digits b{display:block;font:600 clamp(28px,8vw,60px)/1.2 system-ui;font-variant-numeric:tabular-nums;color:#193654;margin-bottom:4px}
-#digits div:first-child b{color:white}
-#digits b.tick{animation:digit .25s ease-out}
+#examIntro h1{font:650 clamp(29px,8vw,64px)/1.3 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:-.045em;color:#14385e;white-space:nowrap}
+#digits{--w:min(8vw,54px);--h:calc(var(--w)*1.55);display:flex;gap:min(2.6vw,24px);width:max-content;height:auto;margin:auto;font:700 min(9.25vw,61px)/1 Arial,sans-serif;font-variant-numeric:tabular-nums}
+#digits .rotor-group{padding:0 0 32px;float:none;--hi:#fff;--lo:#f0f5fb;color:#244664}
+#digits .rotor-group:first-child{--hi:#3e83c8;--lo:#306bae;color:white}
+#digits .rotor-group:before,#digits .rotor-group:after{display:none}
+#digits .rotor-group-heading{position:absolute;bottom:0;width:100%;font:500 13px/1 system-ui;color:#536d89}
+#digits .rotor-group-heading:before{height:23px;line-height:23px}
+#digits .rotor{margin-right:min(.8vw,5px);font-size:inherit;box-shadow:0 3px 8px #173f6412,0 0 0 1px #2c588519;border-radius:5px}
+#digits .rotor:last-child{margin:0}
+#digits .rotor,#digits .rotor-leaf{width:var(--w);height:var(--h)}
+#digits .rotor-leaf,#digits .rotor-leaf-front,#digits .rotor-leaf-rear,#digits .rotor-top{top:0;left:0}
+#digits .rotor-top,#digits .rotor-leaf-front,#digits .rotor-bottom,#digits .rotor-leaf-rear,#digits .rotor:after{width:var(--w);height:calc(var(--h)/2)}
+#digits .rotor-top,#digits .rotor-leaf-front{background:var(--hi);line-height:var(--h)}
+#digits .rotor-bottom,#digits .rotor-leaf-rear{background:var(--lo);line-height:0}
+#digits .rotor:after{border-top:1px solid #14355630}
+@media(prefers-reduced-motion:reduce){#digits .rotor-leaf.flipped{transition:none}}
 #examIntro .estimate{margin:24px 0 32px;font-size:13px;color:#677d96;line-height:1.85}
 #enter{border-radius:30px;padding:13px 28px;background:#2367a9;color:white;font-size:16px;box-shadow:0 6px 16px #2c74b326}
 #examIntro .hills{position:absolute;bottom:0;left:0;width:100%;height:min(20vh,220px);z-index:-1}
 @keyframes caret{50%{opacity:0}}
-@keyframes digit{from{opacity:.55;transform:translateY(-3px)}}
 @media(max-width:530px){#examBar{font-size:12px;gap:6px 10px}#examBar button{padding-left:8px}#examBar time{order:3;width:100%;text-align:center;font-size:15px}}
 @media(prefers-reduced-motion:reduce){#examIntro *{animation:none!important}}
