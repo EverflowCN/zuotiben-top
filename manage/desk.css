@@ -195,3 +195,68 @@ nav button[hidden]{display:none!important}
  #noteList article:not([hidden]){animation:deskRise .18s ease-out}
  @keyframes deskPick{50%{scale:1.18}}
 }
+
+/* Shared field and action baselines */
+:root{--field-h:44px;--field-gap:7px;--action-h:36px}
+#books .bar{display:grid;grid-template-columns:minmax(160px,2fr) repeat(2,minmax(104px,1fr)) auto;gap:10px;align-items:center;margin-bottom:10px}
+#books .bar :is(input,button),#notes .review-tools input,
+#styleForm .ui-grid input,#accounts :is(input:not([type=checkbox]),.methods button),
+#editor .drawer-body input:not([type=checkbox]),#editor #links>div>button,
+body .pick-wrap button.pick-trigger{height:var(--field-h);padding-block:0;border-radius:10px;line-height:1.4}
+body label>.pick-wrap{margin-top:var(--field-gap);align-content:start}
+#styleForm .ui-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
+#styleForm .ui-grid label:nth-child(1),#styleForm .ui-grid label:nth-child(8){grid-column:1/-1}
+#styleForm .ui-grid input{margin-top:var(--field-gap)}
+#editor .drawer-body label,#styleForm label{line-height:21px}
+#editor .drawer-body .drawer-pin{align-items:end}
+#editor .drawer-body .pin-toggle{height:var(--field-h);align-self:end}
+#editor .drawer-body :is(#tagList,#markPanel) input[type=color]{height:var(--field-h)!important;cursor:pointer}
+#editor #tagList>div{align-items:start}
+#editor #tagList label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;align-self:end;min-height:var(--field-h)}
+#editor #tagList input[type=checkbox]{margin:0;width:18px;height:18px;order:-1}
+#editor #tagList label:has(input[type=text]):nth-child(3){grid-column:1/-1}
+#editor #links>div>button{align-self:start}
+#editor #bookJump button,#books .actions button,.book-tools button,#books .bulk-bar button,#notes .actions button,#notes #noteTabs button,#tagButtons button,#accounts :is(#people,#pending,#requests) button{min-height:var(--action-h);padding-block:6px;line-height:1.35;display:inline-flex;align-items:center;justify-content:center;margin:0}
+#accounts :is(#people,#pending,#requests)>div{align-items:center;gap:8px;flex-wrap:wrap}
+#accounts #people .scope{margin:0;align-items:center}
+#accounts .methods{align-items:stretch}
+#accounts .methods button{white-space:normal}
+#accounts .scope label{min-height:34px}
+#styleForm .style-actions button{min-height:44px;padding-block:8px}
+#books #rows .row{display:grid;grid-template-columns:18px minmax(0,1fr) auto auto;gap:14px;align-items:center}
+#books #rows .actions{display:grid;grid-auto-flow:column;grid-template-columns:56px 78px 56px 56px;gap:6px}
+#books #rows .actions button{padding-inline:8px}
+#books .row>em{text-align:center;min-width:58px}
+#books .row:has(details[open]){align-items:start}
+#books .row:has(details[open])>input{margin-top:3px}
+#books .book-tools,#books .bulk-bar,#notes .book-tools,#notes #noteTabs{gap:8px;align-items:center}
+@media(max-width:850px){
+ #books #rows .row{grid-template-columns:18px minmax(0,1fr) auto;align-items:start;gap:10px}
+ #books #rows .row>input{margin-top:3px}
+ #books #rows .actions{grid-column:2/-1;grid-template-columns:1fr 1.5fr 1fr 1fr;width:100%;justify-content:stretch}
+ #books #rows .actions button{padding-inline:4px;white-space:normal}
+}
+@media(max-width:680px){
+ #books .bar{grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:8px}
+ #books #query{grid-column:1/-1}
+ #books .bar #refresh{padding-inline:10px}
+ #books #rows .row{padding:14px}
+ #books .book-tools,#notes #noteKinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #books .book-tools button,#notes #noteKinds button,#notes #noteTabs button{white-space:normal;padding-inline:4px}
+ #notes #noteTabs{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:5px;align-items:stretch}
+ #styleForm .ui-grid{gap:12px}
+ #books .bulk-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #books .bulk-bar span{grid-column:1/-1}
+ #books .bulk-bar button{padding-inline:3px}
+ #books .bulk-bar.has-selection{position:static}
+}
+@media(min-width:360px) and (max-width:420px){
+ #editor .drawer-body .pair:not(.drawer-pin){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+@media(max-width:359px){
+ #styleForm .ui-grid{grid-template-columns:1fr}
+ #books #rows .actions{grid-column:1/-1}
+}
+#books #rows .actions:has(>button:only-child){grid-template-columns:84px;justify-content:end}
+#books #rows .row:has(details[open]){align-items:start}
+@media(min-width:681px) and (max-width:850px){#books #rows .actions{max-width:340px;justify-self:end}}
