@@ -43,7 +43,7 @@ const $=s=>document.getElementById(s),msg=$('msg');
 const shell=$('workspace'),gate=$('login'),key='ztb-access';
 let token=sessionStorage.getItem(key);
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
-import {initImports} from './imports.js?v=2'
+import {initImports} from './imports.js?v=3'
 const importsUI=initImports((op,args)=>api('/rest/v1/rpc/ztb_import_admin',{op,args},token),()=>savedStyle)
 window.addEventListener('pagehide',importsUI.clear)
 let leaving=false,working=false,current='',noticeTimer,savedStyle=null;

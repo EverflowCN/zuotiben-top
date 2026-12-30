@@ -45,6 +45,17 @@ export function initImports(call,style){
    add(row,'p',a.hint?'尾号 '+a.hint+' · '+state+' · 到期 '+date(a.expires)+' · 近 24 小时 '+a.used+' / '+a.quota:'未生成密钥')
    const actions=bar(row)
    btn(actions,a.hint?'重新生成':'生成密钥',()=>{if(confirm('为 '+a.email+' 生成密钥？原密钥将立即失效。'))load('issue',{uid})})
+   const details=add(row,'details');details.style.marginTop='10px'
+   add(details,'summary','接入通知 · 预览与复制')
+   const label=add(details,'label','收件人称呼（可选）')
+   const who=add(label,'input');who.placeholder='例如 314';who.maxLength=32;who.autocomplete='off';who.style.width='100%'
+   const content=add(details,'textarea');content.readOnly=true;content.rows=10;content.style.cssText='width:100%;margin:8px 0;resize:vertical';content.setAttribute('aria-label','接入通知正文')
+   const copyNotice=btn(details,'复制接入通知',async()=>{
+    try{await navigator.clipboard.writeText(content.value);copyNotice.textContent='已复制（不含密钥）'}
+    catch{content.focus();content.select();copyNotice.textContent='已选中，请手动复制'}
+   },'primary')
+   who.oninput=()=>{content.value=notice(who.value,a,data.enabled,state,style());copyNotice.textContent='复制接入通知'}
+   who.oninput()
    if(!a.hint)continue
    btn(actions,a.paused?'启用':'暂停',()=>load(a.paused?'resume':'pause',{uid}))
    btn(actions,'续期 30 天',()=>{if(confirm('从今天起重新计算 30 天有效期？'))load('renew',{uid})})
@@ -90,4 +101,13 @@ export function initImports(call,style){
  }
  refresh.onclick=()=>load()
  return {load,clear}
+}
+function notice(name,a,enabled,state,style){
+ const greeting=(name.trim()||'')+(name.trim()?' ':'')+'管理员您好，'
+ const key=a.hint?'您的专属 API Key 已生成，密钥将单独私发。':'请先联系站长领取个人密钥。'
+ const status=!enabled?'当前接口暂未开放，请收到站长的开启通知后再提交资料。':a.hint&&state!=='可用'?'密钥状态为“'+state+'”，请待密钥可用后再提交。':'取得有效密钥后即可批量提交资料。'
+ return "【做题本资料管理平台｜API 接入通知】\n\n314 管理员您好，您的专属 API Key 已生成，密钥将单独私发。当前接口暂未开放，请收到站长的开启通知后再提交资料。\n\n一、接口信息\n\n网站地址：https://zuotiben.top\n管理后台：https://zuotiben.top/manage/\n请求方式：POST\n数据格式：JSON（UTF-8）\n接口地址：https://xzodetdohinktagxuwhs.supabase.co/functions/v1/ztb-import\n\n二、请求头配置\n\n{\n  \"Content-Type\": \"application/json\",\n  \"X-ZTB-Key\": \"请替换为单独收到的密钥\"\n}\n\n三、请求数据示例\n\n{\n  \"items\": [\n    {\n      \"name\": \"28数学基础过关660题\",\n      \"edition\": \"current\",\n      \"category\": \"数学\",\n      \"type\": \"习题\",\n      \"description\": \"高等数学基础篇\",\n      \"url\": \"https://pan.baidu.com/s/实际分享链接\",\n      \"cover\": \"https://example.com/660.jpg\",\n      \"tags\": [\n        \"平板版\",\n        \"已完结\",\n        {\"text\": \"精选\", \"icon\": \"星标\", \"color\": \"#A35B00\", \"bg\": \"#FFF1DC\", \"radius\": 8, \"outline\": false}\n      ]\n    }\n  ]\n}\n\n四、字段说明\n\nname：资料名称（必填，最多140字）\nedition：资料届别（必填，current 对应28届，previous 对应27届）\nurl：网盘分享链接（必填，HTTPS）\ncategory：学科分类（选填）\ntype：资料类型（选填）\ndescription：资料简介（选填）\ncover：公开可访问的 HTTPS 图片直链（选填）\ntags：标签数组（选填，最多8个，每个最多12字）\n\n标签可直接填“李林”“王道”“张宇”等文字，也可以用对象自定义样式。text 为文字，icon 为图标，color 为文字和图标颜色，bg 为背景色，radius 为圆角（0–24），outline 为是否描边。\n\n图标可选：无、完成、进度、作者、星标、平板、书本、铅笔、闪电、标签、自定。选择“自定”时，请用 symbol 填写符号或表情。\n\n五、使用限制\n\n① 单次提交1–50份，请求体不超过128 KiB。\n② 每个密钥60秒内最多请求5次。\n③ 近24小时额度以账号实际分配为准。\n④ 密钥有效期30天，到期可联系站长续期。\n⑤ 同届同名或分享路径相同的资料会自动跳过，不覆盖已有内容。\n⑥ 连续超限5次将触发15分钟冷却。\n\n六、注意事项\n\n请替换示例中的网盘链接和封面地址，没有封面时可删除 cover 字段。首次先提交1份，收到 HTTP 202 后查看 pending（新增待审数）和 skipped（跳过数），确认无误后再批量提交。资料经站长审核通过后才会展示。\n\n请勿公开、转发密钥或将其上传至代码仓库。如遇异常，请暂停程序并联系站长，避免频繁重试。".replace(/314 管理员您好，.*/,()=>greeting+key+status)
+ .replace('28届，previous 对应27届',()=> (style?.new_label||'新版')+'，previous 对应'+(style?.old_label||'旧版'))
+ .replace('28数学基础过关660题','数学基础过关660题')
+ .replace('额度以账号实际分配为准',a.quota?'额度为'+a.quota+'份':'额度以账号实际分配为准')
 }
