@@ -254,7 +254,57 @@ async function sync(args){
 }
 const thumbFile=$('thumbFile'), thumbUrl=$('thumbUrl'), thumbHint=$('thumbHint')
 let thumb=null, thumbVersion=0, processing=false, timerThumb
-function paintThumb(value,hint){
+const dropImage=$('dropImage'),menuImage=$('imageActions'),zoom=$('imageZoom')
+function imageMenu(open){
+ menuImage.hidden=!open
+ $('moreImage').setAttribute('aria-expanded',String(open))
+}
+dropImage.onclick=()=>thumbFile.click()
+for(const type of ['dragover','dragleave','drop'])dropImage.addEventListener(type,e=>{
+ e.preventDefault()
+ dropImage.classList.toggle('over',type==='dragover')
+ if(type==='drop'){
+  const files=e.dataTransfer.files
+  if(files.length===1)processImage(files[0])
+  else thumbHint.textContent='每次请选择一张图片。'
+ }
+})
+$('moreImage').onclick=()=>imageMenu(menuImage.hidden)
+document.addEventListener('click',e=>{if(!e.target.closest('#moreImage'))imageMenu(false)})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!menuImage.hidden){e.preventDefault();imageMenu(false);$('moreImage').focus()}
+})
+$('removeImage').onclick=()=>loadThumb(null)
+$('openImage').onclick=$('viewImage').onclick=()=>{
+ if(!thumb)return
+ zoom.querySelector('img').src=thumb
+ zoom.showModal()
+}
+$('closeZoom').onclick=()=>zoom.close()
+zoom.onclose=()=>zoom.querySelector('img').removeAttribute('src')
+$('renameImage').onclick=()=>{
+ const name=prompt('设置本次下载的缩略图名称',$('imageName').textContent)?.trim()
+ if(name)$('imageName').textContent=name.slice(0,100).replace(/\.jpe?g$/i,'')+'.jpg'
+}
+$('saveImage').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=thumb
+ if(thumb.startsWith('https://')){a.target='_blank';a.rel='noopener noreferrer'}
+ else a.download=$('imageName').textContent
+ a.click()
+}
+function paintThumb(value,hint,file){
+ imageMenu(false)
+ $('thumbBusy').hidden=true
+ $('imageRow').hidden=!value
+ if(value){
+  const remote=value.startsWith('https://')
+  $('imageName').textContent=remote?new URL(value).pathname.split('/').pop()||'直链图片':file?file.name.replace(/\.[^.]+$/,'')+'.jpg':'题本缩略图.jpg'
+  $('imageSize').textContent=remote?'外部图片 · '+new URL(value).hostname:(atob(value.split(',')[1]).length/1024).toFixed(1)+' KB · 96 × 96'
+  $('renameImage').hidden=remote
+  $('renameImage').textContent='下载重命名'
+  $('saveImage').textContent=remote?'打开原图':'下载'
+ }
  clearTimeout(timerThumb)
  processing=false
  thumb=value||null
@@ -262,10 +312,10 @@ function paintThumb(value,hint){
  $('thumbView').replaceWith(view)
  view.hidden=true
  view.removeAttribute('src')
- thumbHint.textContent=hint||'留空使用文件图标。支持 JPG、PNG、WebP，最大 8 MB，自动居中裁方。'
+ thumbHint.textContent=hint||'留空使用默认文件图标。'
  if(!value)return
- view.onload=()=>{view.hidden=false;thumbHint.textContent='预览成功，保存题本后生效。'}
- view.onerror=()=>{view.hidden=true;thumbHint.textContent='图片无法显示，请检查直链。首页将使用默认图标。'}
+ view.onload=()=>{if(!view.isConnected)return;view.hidden=false;thumbHint.textContent='预览成功，保存题本后生效。'}
+ view.onerror=()=>{if(!view.isConnected)return;view.hidden=true;thumbHint.textContent='图片无法显示，请检查直链。首页将使用默认图标。'}
  view.src=value
 }
 function loadThumb(value){
@@ -281,13 +331,14 @@ thumbUrl.oninput=()=>{
  thumbFile.value=''
  const url=thumbUrl.value.trim()
  paintThumb(null,url?'请输入完整的 HTTPS 图片直链。':'')
- if(validThumb(url))timerThumb=setTimeout(()=>paintThumb(url,'正在预览…'),450)
+ if(validThumb(url)&&thumbUrl.validity.valid)timerThumb=setTimeout(()=>paintThumb(url,'正在预览…'),450)
 }
-thumbFile.onchange=async()=>{
- const file=thumbFile.files[0]
+thumbFile.onchange=()=>processImage(thumbFile.files[0])
+async function processImage(file){
  if(!file)return
  const version=++thumbVersion
  clearTimeout(timerThumb)
+ $('thumbBusy').hidden=false
  processing=true
  thumbHint.textContent='正在生成缩略图…'
  const url=URL.createObjectURL(file)
@@ -307,7 +358,7 @@ thumbFile.onchange=async()=>{
    const data=canvas.toDataURL('image/jpeg',q)
    if(data.length<=8192&&data.startsWith('data:image/jpeg;base64,')){
     thumbUrl.value=''
-    paintThumb(data)
+    paintThumb(data,null,file)
     return
    }
   }
@@ -316,7 +367,7 @@ thumbFile.onchange=async()=>{
   if(version===thumbVersion)thumbHint.textContent='未更换图片，请选择 8 MB 以内的 JPG、PNG 或 WebP。'
  }finally{
   URL.revokeObjectURL(url)
-  if(version===thumbVersion){processing=false;thumbFile.value=''}
+  if(version===thumbVersion){processing=false;$('thumbBusy').hidden=true;thumbFile.value=''}
  }
 }
 import {markStyle} from '../assets/mark.js?v=1'
