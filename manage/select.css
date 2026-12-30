@@ -1,0 +1,18 @@
+.pick-wrap{display:grid;min-width:0;gap:4px;max-width:100%}
+.bar .pick-wrap{flex:1 1 110px}
+.pick-wrap small{font-size:12px;color:#667286;font-weight:400}
+body .pick-wrap button.pick-trigger{position:relative;width:100%;min-width:0;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;padding:9px 29px 9px 11px;font:400 14px/1.5 system-ui;color:#202839;background:white;border:1px solid #ced6e2;border-radius:8px;min-height:42px}
+.pick-trigger:after{content:"";position:absolute;right:12px;top:43%;border:5px solid transparent;border-bottom:0;border-top:6px solid #305ade}
+.pick-trigger[aria-expanded=true]:after{transform:rotate(180deg)}
+body .pick-wrap button.pick-trigger.blank{color:#999}
+body .pick-wrap button.pick-trigger:is(:hover,:focus-visible,[aria-expanded=true]):enabled{border-color:#305ade;box-shadow:0 0 0 1px #305ade;outline:none}
+body .pick-wrap button.pick-trigger:disabled{background:#f5f5f5;color:#999;cursor:not-allowed;opacity:1}
+.pick-trigger:disabled:after{border-top-color:#aaa}
+body .pick-pop{position:fixed;inset:auto;z-index:9999;margin:0;display:flex;flex-direction:column;gap:5px;box-sizing:border-box;overflow:hidden;padding:6px;border:1px solid #305ade;border-radius:10px;background:#fff;color:#434c60;box-shadow:0 6px 20px #192d5926;font:14px/1.5 system-ui}
+.pick-pop [role=listbox]{overflow-y:auto;overscroll-behavior:contain;min-height:0}
+body .pick-pop input{width:100%;min-width:0;background:#f4f6fa;border-radius:7px;padding:8px 10px;font-size:16px;flex:none}
+body .pick-pop button[role=option]{position:relative;display:block;width:100%;text-align:left;padding:9px 9px 9px 30px;border:none;border-radius:6px;white-space:normal;overflow-wrap:anywhere;min-height:40px;background:white;color:#293447;font:inherit;box-shadow:none}
+body .pick-pop button[role=option]:is(:hover,:focus-visible){background:#f1f6ff;outline:none}
+body .pick-pop button[aria-selected=true]{background:#e9eeff;color:#264bd2;font-weight:600}
+.pick-pop button[aria-selected=true]:before{content:"✓";position:absolute;left:10px;font-weight:bold}
+.pick-pop [data-swatch]:after{content:"";display:inline-block;margin-left:8px;width:12px;height:12px;border-radius:50%;background:var(--swatch)}
