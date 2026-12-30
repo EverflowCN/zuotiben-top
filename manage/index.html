@@ -42,8 +42,16 @@
 <label>选择本地图片<input id="thumbFile" type="file" accept="image/jpeg,image/png,image/webp" style="max-width:100%;padding:6px"></label>
 <label>或粘贴图片直链<input type="url" id="thumbUrl" maxlength="2048" placeholder="https://…"></label>
 <small id="thumbHint" role="status"></small></section>
+<section id="markPanel" style="min-width:0;display:grid;gap:10px;padding:12px;border:1px solid #dce5ef;border-radius:12px">
+<div style="display:flex;align-items:center;justify-content:space-between"><b>卡片右侧题字</b><button type="button" id="markReset">清除题字</button></div>
+<div style="display:flex;align-items:center;gap:10px;padding:10px;background:#f5f8fc;border-radius:10px"><div style="min-width:0;flex:1"><label>题字（1–3 字）<input id="markText" placeholder="例如 武、精选、数学二"></label><small id="markInfo" role="status"></small></div><div id="markDemo"></div></div>
+<div class="pair"><label>字体<select id="markFace"><option value="kai">楷体</option><option value="song">宋体</option><option value="hei">黑体</option></select></label><label>颜色<input type="color" id="markColor" style="padding:3px;height:40px"></label></div>
+<div class="pair"><label>字号上限（px）<input id="markSize" type="number" min="12" max="68"></label><label>字间距（px）<input id="markGap" type="number" min="0" max="10"></label></div>
+<div class="pair"><label>排列<select id="markDirection"><option value="column">竖排</option><option value="row">横排</option></select></label><label>字重<select id="markWeight"><option value="normal">常规</option><option value="bold">加粗</option></select></label></div>
+<label>效果<select id="markEffect"><option value="plain">纯文字</option><option value="light">淡印</option><option value="seal">印章边框</option></select></label>
+</section>
 <label>简介<textarea rows="4" name="jieshao" maxlength="800"></textarea></label>
 <section class="drawer-links" aria-label="资料链接"><h3>资料链接 <small>最多 12 条</small></h3><input name="url" type="hidden"><div id="links"></div><button id="plus" type="button">＋ 添加网盘或自定义链接</button></section>
 <div class="pair drawer-pin"><label class="pin-toggle"><input type="checkbox" name="pinned"> <span>首页置顶</span></label><label>置顶优先级<input type="number" name="priority" min="0" max="999" required value="0"></label></div>
 <p class="drawer-hint">数字越大越靠前，同级按发布时间倒序。草稿和下架题本仅后台可见。</p></div><footer><div id="error" role="alert"></div><button id="submit" class="primary">保存题本</button></footer></form></dialog>
-<script type="module" src="desk.js?v=25"></script></body></html>
+<script type="module" src="desk.js?v=26"></script></body></html>
