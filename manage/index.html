@@ -39,6 +39,8 @@
 <p>仅提交网盘分享信息，不传文件。用环境变量 ZTB_KEY 保存个人密钥，请勿放入网页、公开仓库或群聊。</p>
 <p>每次 1–50 条，JSON 最多 128 KiB。每个密钥 60 秒最多 5 次有效格式请求，连续超限 5 次冷却 15 分钟。每账号滚动 24 小时最多 200 条，全站 1000 条，待审上限 1000 条。</p>
 <p>edition 必填，current 为新版，previous 为旧版。name 最长 140 字，url 为 HTTPS 直链（最多 2048 字）。支持百度、夸克、阿里、天翼、迅雷、UC、123 云盘分享页。category 和 type 各 40 字，description 最多 800 字，均可省略。</p>
+<p>可选字段 cover 为公开 HTTPS 图片直链（最多 2048 字符）。tags 为最多 8 个标签，每个最多 12 字。可直接填「李林」「王道」「张宇」等文字，也可以按下面的对象设置样式。已有同名或同链接资料仍会跳过，补图请编辑原题本。</p>
+<p>标签对象支持 text、icon、color、bg、radius（0–24）、outline（布尔值）。图标可选无、完成、进度、作者、星标、平板、书本、铅笔、闪电、标签、自定。选择自定时用 symbol 指定符号。示例中的链接请替换后使用。</p>
 <pre id="impSample">import json, os, urllib.request, urllib.error
 endpoint = "https://xzodetdohinktagxuwhs.supabase.co/functions/v1/ztb-import"
 items = [{
@@ -47,7 +49,9 @@ items = [{
   "url": "https://pan.baidu.com/s/请替换为真实分享链接",
   "category": "数学",
   "type": "习题",
-  "description": "基础篇"
+  "description": "基础篇",
+  "cover": "https://example.org/cover.jpg",
+  "tags": ["李林", "平板版", {"text":"基础", "icon":"星标", "color":"#965400", "bg":"#fff1dc", "radius":8, "outline":False}]
 }]
 req = urllib.request.Request(endpoint,
   data=json.dumps({"items": items}, ensure_ascii=False).encode(),
@@ -99,4 +103,4 @@ except urllib.error.HTTPError as err:
 <div class="pair drawer-pin"><label class="pin-toggle"><input type="checkbox" name="pinned"> <span>首页置顶</span></label><label>置顶优先级<input type="number" name="priority" min="0" max="999" required value="0"></label></div>
 <p class="drawer-hint">数字越大越靠前，同级按发布时间倒序。草稿和下架题本仅后台可见。</p></div><footer><div id="error" role="alert"></div><button id="submit" class="primary">保存题本</button></footer></form></dialog>
 <dialog id="imageZoom"><img alt="缩略图预览" referrerpolicy="no-referrer"><button type="button" id="closeZoom">关闭预览</button></dialog>
-<script type="module" src="desk.js?v=30"></script></body></html>
+<script type="module" src="desk.js?v=31"></script></body></html>

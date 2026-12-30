@@ -1,3 +1,4 @@
+import {drawTags} from '../assets/tags.js?v=1'
 export function initImports(call,style){
  const $=id=>document.getElementById(id), panel=$('impPanel'), info=$('impInfo'), refresh=$('impReload')
  const add=(root,tag,text='',cls='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=text;root.append(el);return el}
@@ -58,6 +59,19 @@ export function initImports(call,style){
    const t=row.item,entry=add(queue,'div','','impRow'),label=add(entry,'label'),check=add(label,'input')
    check.type='checkbox';check.value=row.id;checks.push(check);label.append(t.name)
    add(entry,'p',[t.year===2026?style()?.new_label:style()?.old_label,t.category,t.type,t.description].filter(Boolean).join(' · '))
+   if(t.tags?.length)drawTags(add(entry,'div'),t.tags)
+   if(t.cover){
+    const line=bar(entry)
+    add(line,'small','封面来源 · '+new URL(t.cover).hostname)
+    const preview=btn(line,'预览封面',()=>{
+     const img=add(line,'img');img.width=64;img.height=64;img.style.objectFit='cover'
+     img.referrerPolicy='no-referrer';img.alt='封面预览'
+     img.onerror=()=>{img.remove();preview.disabled=false;preview.textContent='加载失败，重试'}
+     preview.disabled=true;preview.textContent='加载中'
+     img.onload=()=>preview.remove()
+     img.src=t.cover
+    })
+   }
    const link=add(entry,'a',t.url);link.href=t.url;link.target='_blank';link.rel='noopener noreferrer'
    add(entry,'p',(row.email||'已注销')+' · '+date(row.created))
   }
