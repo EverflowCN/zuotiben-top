@@ -322,6 +322,8 @@ thumbFile.onchange=async()=>{
 import {markStyle} from '../assets/mark.js?v=1'
 const markDefaults={text:'',face:'kai',color:'#346da8',size:68,gap:2,direction:'column',weight:'normal',effect:'plain'}
 const markField=k=>$('mark'+k[0].toUpperCase()+k.slice(1))
+import {tagEditor} from '../assets/tags.js?v=1'
+const cardTags=tagEditor($('tagPanel'))
 function loadMark(m){
  for(const [k,v] of Object.entries(markDefaults))markField(k).value=m?.[k]??v
  previewMark()
@@ -346,7 +348,7 @@ $('markReset').onclick=()=>loadMark(null)
 function edit(b){
  if(busy)return;selected=b;$('editor').reset();$('error').textContent='';$('editTitle').textContent=b?'编辑题本':'新增题本';
  if(b){for(const k of ['name','year','state','type','category','url','priority','jieshao'])fields.namedItem(k).value=b[k]??'';fields.namedItem('pinned').checked=b.pinned}
- loadMark(b?.card_mark);loadThumb(b?.thumbnail);links.load(b?.url);refreshAllChoices();$('drawer').showModal();$('drawerBody').scrollTop=0;fields.namedItem('name').focus({preventScroll:true})
+ cardTags.load(b?.card_tags);loadMark(b?.card_mark);loadThumb(b?.thumbnail);links.load(b?.url);refreshAllChoices();$('drawer').showModal();$('drawerBody').scrollTop=0;fields.namedItem('name').focus({preventScroll:true})
 }
 $('editor').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));try{data.url=links.save()}catch(err){$("error").textContent=err.message;return}data.pinned=fields.namedItem('pinned').checked;
  if(!data.name.trim()){$('error').textContent='请填写题本名称';return}
@@ -354,7 +356,7 @@ $('editor').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new Fo
  if(processing){$('error').textContent='请等待图片处理完成';return}
  const url=thumbUrl.value.trim()
  if(url&&!validThumb(url)){$('error').textContent='请输入 HTTPS 图片直链';return}
- data.card_mark=previewMark();data.thumbnail=url||thumb
+ data.card_tags=cardTags.save();data.card_mark=previewMark();data.thumbnail=url||thumb
  sync({...selected,...data})};
 $('drawer').oncancel=e=>{if(busy)e.preventDefault()};
 $('add').onclick=()=>edit(null);$('cancel').onclick=()=>$('drawer').close();$('refresh').onclick=()=>sync();

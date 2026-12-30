@@ -42,6 +42,9 @@
 <label>选择本地图片<input id="thumbFile" type="file" accept="image/jpeg,image/png,image/webp" style="max-width:100%;padding:6px"></label>
 <label>或粘贴图片直链<input type="url" id="thumbUrl" maxlength="2048" placeholder="https://…"></label>
 <small id="thumbHint" role="status"></small></section>
+<section id="tagPanel" style="display:grid;gap:9px;padding:12px;border:1px solid #dce5ef;border-radius:12px;min-width:0">
+<b>卡片标签</b><small>点击添加，可修改文字和样式。最多 8 个，建议用 2–3 个。</small>
+<div id="tagButtons" style="display:flex;gap:5px;flex-wrap:wrap"></div><div id="tagPreview"></div><div id="tagList" style="display:grid;gap:8px;min-width:0"></div></section>
 <section id="markPanel" style="min-width:0;display:grid;gap:10px;padding:12px;border:1px solid #dce5ef;border-radius:12px">
 <div style="display:flex;align-items:center;justify-content:space-between"><b>卡片右侧题字</b><button type="button" id="markReset">清除题字</button></div>
 <div style="display:flex;align-items:center;gap:10px;padding:10px;background:#f5f8fc;border-radius:10px"><div style="min-width:0;flex:1"><label>题字（1–3 字）<input id="markText" placeholder="例如 武、精选、数学二"></label><small id="markInfo" role="status"></small></div><div id="markDemo"></div></div>
@@ -54,4 +57,4 @@
 <section class="drawer-links" aria-label="资料链接"><h3>资料链接 <small>最多 12 条</small></h3><input name="url" type="hidden"><div id="links"></div><button id="plus" type="button">＋ 添加网盘或自定义链接</button></section>
 <div class="pair drawer-pin"><label class="pin-toggle"><input type="checkbox" name="pinned"> <span>首页置顶</span></label><label>置顶优先级<input type="number" name="priority" min="0" max="999" required value="0"></label></div>
 <p class="drawer-hint">数字越大越靠前，同级按发布时间倒序。草稿和下架题本仅后台可见。</p></div><footer><div id="error" role="alert"></div><button id="submit" class="primary">保存题本</button></footer></form></dialog>
-<script type="module" src="desk.js?v=26"></script></body></html>
+<script type="module" src="desk.js?v=27"></script></body></html>
