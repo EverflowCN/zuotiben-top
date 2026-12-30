@@ -252,14 +252,85 @@ async function sync(args){
  }catch(e){if(expired(e))return;if(where===msg){clearTimeout(noticeTimer);msg.toggleAttribute('data-error',true);if(!records.length)$('rows').replaceChildren()}where.textContent=e.message==='409'?'这条题本已被修改，请关闭并刷新列表后重新编辑。':e.message==='400'?'请检查名称、分类和 HTTPS 地址。':'未能完成操作，请检查网络或重新登录。'}
  finally{busy=false;$('submit').disabled=false;$('cancel').disabled=false;$('rows').inert=false;$('refresh').disabled=false;$('add').disabled=false;$('books').removeAttribute('aria-busy');updateBulk()}
 }
+const thumbFile=$('thumbFile'), thumbUrl=$('thumbUrl'), thumbHint=$('thumbHint')
+let thumb=null, thumbVersion=0, processing=false, timerThumb
+function paintThumb(value,hint){
+ clearTimeout(timerThumb)
+ processing=false
+ thumb=value||null
+ const view=$('thumbView').cloneNode(false)
+ $('thumbView').replaceWith(view)
+ view.hidden=true
+ view.removeAttribute('src')
+ thumbHint.textContent=hint||'留空使用文件图标。支持 JPG、PNG、WebP，最大 8 MB，自动居中裁方。'
+ if(!value)return
+ view.onload=()=>{view.hidden=false;thumbHint.textContent='预览成功，保存题本后生效。'}
+ view.onerror=()=>{view.hidden=true;thumbHint.textContent='图片无法显示，请检查直链。首页将使用默认图标。'}
+ view.src=value
+}
+function loadThumb(value){
+ thumbVersion++
+ thumbFile.value=''
+ thumbUrl.value=value?.startsWith('https://')?value:''
+ paintThumb(value)
+}
+$('thumbClear').onclick=()=>loadThumb(null)
+function validThumb(url){return /^https:\/\/[a-zA-Z0-9.-]+\/\S+$/.test(url)&&url.length<=2048}
+thumbUrl.oninput=()=>{
+ thumbVersion++
+ thumbFile.value=''
+ const url=thumbUrl.value.trim()
+ paintThumb(null,url?'请输入完整的 HTTPS 图片直链。':'')
+ if(validThumb(url))timerThumb=setTimeout(()=>paintThumb(url,'正在预览…'),450)
+}
+thumbFile.onchange=async()=>{
+ const file=thumbFile.files[0]
+ if(!file)return
+ const version=++thumbVersion
+ clearTimeout(timerThumb)
+ processing=true
+ thumbHint.textContent='正在生成缩略图…'
+ const url=URL.createObjectURL(file)
+ try{
+  if(file.size>8*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error()
+  const img=new Image()
+  img.src=url
+  await img.decode()
+  if(version!==thumbVersion)return
+  const size=Math.min(img.naturalWidth,img.naturalHeight)
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=96
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,96,96)
+  ctx.drawImage(img,(img.naturalWidth-size)/2,(img.naturalHeight-size)/2,size,size,0,0,96,96)
+  for(const q of [.85,.7,.5,.32]){
+   const data=canvas.toDataURL('image/jpeg',q)
+   if(data.length<=8192&&data.startsWith('data:image/jpeg;base64,')){
+    thumbUrl.value=''
+    paintThumb(data)
+    return
+   }
+  }
+  throw Error()
+ }catch{
+  if(version===thumbVersion)thumbHint.textContent='未更换图片，请选择 8 MB 以内的 JPG、PNG 或 WebP。'
+ }finally{
+  URL.revokeObjectURL(url)
+  if(version===thumbVersion){processing=false;thumbFile.value=''}
+ }
+}
 function edit(b){
  if(busy)return;selected=b;$('editor').reset();$('error').textContent='';$('editTitle').textContent=b?'编辑题本':'新增题本';
  if(b){for(const k of ['name','year','state','type','category','url','priority','jieshao'])fields.namedItem(k).value=b[k]??'';fields.namedItem('pinned').checked=b.pinned}
- links.load(b?.url);refreshAllChoices();$('drawer').showModal();$('drawerBody').scrollTop=0;fields.namedItem('name').focus({preventScroll:true})
+ loadThumb(b?.thumbnail);links.load(b?.url);refreshAllChoices();$('drawer').showModal();$('drawerBody').scrollTop=0;fields.namedItem('name').focus({preventScroll:true})
 }
 $('editor').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));try{data.url=links.save()}catch(err){$("error").textContent=err.message;return}data.pinned=fields.namedItem('pinned').checked;
  if(!data.name.trim()){$('error').textContent='请填写题本名称';return}
  if(data.state==='live'&&selected?.state!=='live'&&!confirm('确认公开发布这份题本？'))return;
+ if(processing){$('error').textContent='请等待图片处理完成';return}
+ const url=thumbUrl.value.trim()
+ if(url&&!validThumb(url)){$('error').textContent='请输入 HTTPS 图片直链';return}
+ data.thumbnail=url||thumb
  sync({...selected,...data})};
 $('drawer').oncancel=e=>{if(busy)e.preventDefault()};
 $('add').onclick=()=>edit(null);$('cancel').onclick=()=>$('drawer').close();$('refresh').onclick=()=>sync();
