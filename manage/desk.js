@@ -43,6 +43,9 @@ const $=s=>document.getElementById(s),msg=$('msg');
 const shell=$('workspace'),gate=$('login'),key='ztb-access';
 let token=sessionStorage.getItem(key);
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
+import {initImports} from './imports.js?v=1'
+const importsUI=initImports((op,args)=>api('/rest/v1/rpc/ztb_import_admin',{op,args},token),()=>savedStyle)
+window.addEventListener('pagehide',importsUI.clear)
 let leaving=false,working=false,current='',noticeTimer,savedStyle=null;
 function message(text='',error=false){
  clearTimeout(noticeTimer);msg.toggleAttribute('data-error',error);msg.textContent=text;
@@ -51,7 +54,7 @@ function message(text='',error=false){
 const noteDrafts=new Map();
 function conceal(){
  noteDrafts.clear();
- shell.hidden=true;clearCode();resetDirect();if($('drawer').open)$('drawer').close();
+ importsUI.clear();shell.hidden=true;clearCode();resetDirect();if($('drawer').open)$('drawer').close();
 }
 function leave(){
  leaving=true;conceal();
@@ -68,7 +71,7 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 document.documentElement.classList.toggle('dark',localStorage.getItem('ztb-theme')==='dark');
 function display(data){
  if(leaving)return;
- $('role').hidden=!data.owner;if(data.owner)applicants();
+ $('importTab').hidden=!data.owner;$('role').hidden=!data.owner;if(data.owner)applicants();
  const review=data.owner||data.can_feedback===true;
  document.querySelector('[data-page="notes"]').hidden=!review;
  if(!review)$('noteList').replaceChildren();
@@ -76,7 +79,7 @@ function display(data){
  document.querySelector('[data-page="books"]').hidden=!books;
  document.querySelector('[data-page="styleForm"]').hidden=!style;
  if(!books){records=[];$('rows').replaceChildren();if($('drawer').open)$('drawer').close()}
- if(shell.hidden||(!books&&current==='books')||(!style&&current==='styleForm')||(!data.owner&&current==='accounts')||(!review&&current==='notes')){
+ if(shell.hidden||(!books&&current==='books')||(!style&&current==='styleForm')||(!data.owner&&['accounts','imports'].includes(current))||(!review&&current==='notes')){
  gate.hidden=true;shell.hidden=false;current='';page(books?'books':style?'styleForm':'notes');if(books)sync()
  }
  data.style={...defaults,...data.style};
@@ -169,7 +172,7 @@ const labels={live:'已上架',draft:'草稿',offline:'已下架'},fields=$('edi
 function page(id){
  if(document.querySelector('[data-page="'+id+'"]')?.hidden||(working&&current)||current===id)return;
  if(current==='styleForm'&&savedStyle){paint(savedStyle);for(const [k,v] of Object.entries(savedStyle))$('styleForm').elements.namedItem(k).value=v;refreshAllChoices();preview()}
- current=id;clearCode();resetDirect();if(id==='accounts')method(false);if(id==='notes')loadNotes();
+ importsUI.clear();current=id;if(id==='imports')importsUI.load();clearCode();resetDirect();if(id==='accounts')method(false);if(id==='notes')loadNotes();
  for(const b of document.querySelectorAll('nav button')){const on=b.dataset.page===id;$(b.dataset.page).hidden=!on;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}
  if(motion())$(id).animate([{opacity:.45,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:180,easing:'ease-out'});
  message()

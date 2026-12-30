@@ -1,0 +1,17 @@
+#imports{min-width:0;overflow-wrap:anywhere}
+#imports h1{font-size:clamp(19px,4vw,26px)}
+#imports .impBox{background:var(--paper);padding:clamp(12px,2vw,20px);border:1px solid var(--line);border-radius:16px;margin:12px 0}
+#imports h3{margin:0 0 8px}
+#imports p{line-height:1.7;margin:6px 0}
+#imports .impRow{border-top:1px solid var(--line);padding:12px 0;min-width:0}
+#imports .impBar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}
+#imports button{min-height:38px;padding:8px 12px}
+#imports input[type=number]{width:80px;min-height:38px;padding:6px}
+#imports input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin:0 8px 0 0}
+#imports .warn{color:var(--danger)}
+#imports pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:12px;border-radius:10px;font-size:13px}
+#imports summary{cursor:pointer;font-weight:600}
+#imports a{color:var(--accent)}
+#imports .keyOnce{background:var(--tint);padding:14px;border-radius:12px}
+#imports .keyOnce input{width:100%;font-family:monospace}
+#imports button:disabled{opacity:.55}
