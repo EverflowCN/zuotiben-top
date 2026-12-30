@@ -384,6 +384,7 @@ function previewMark(){
  for(const k in markDefaults)m[k]=markField(k).value
  m.size=Number(m.size);m.gap=Number(m.gap)
  m.text=m.text.trim()
+ for(const sel of $('markPanel').querySelectorAll('select')){sel.dataset.reason='请先填写题字';sel.disabled=!m.text}
  const chars=Array.from(m.text),demo=$('markDemo')
  const invalid=chars.length>3||/\s/.test(m.text)
  $('markText').setCustomValidity(invalid?'最多三个字，不含空格':'')
@@ -402,6 +403,7 @@ function edit(b){
  cardTags.load(b?.card_tags);loadMark(b?.card_mark);loadThumb(b?.thumbnail);links.load(b?.url);refreshAllChoices();$('drawer').showModal();$('drawerBody').scrollTop=0;fields.namedItem('name').focus({preventScroll:true})
 }
 $('editor').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));try{data.url=links.save()}catch(err){$("error").textContent=err.message;return}data.pinned=fields.namedItem('pinned').checked;
+ if(!data.year||!data.state){$('error').textContent='请选择届别和状态';fields.namedItem(!data.year?'year':'state').nextElementSibling.firstChild.focus();return}
  if(!data.name.trim()){$('error').textContent='请填写题本名称';return}
  if(data.state==='live'&&selected?.state!=='live'&&!confirm('确认公开发布这份题本？'))return;
  if(processing){$('error').textContent='请等待图片处理完成';return}
@@ -481,11 +483,7 @@ async function bulkState(state){
 $('styleForm').addEventListener('input',preview);$('styleForm').addEventListener('change',preview);
 $('styleForm').addEventListener('change',()=>paint(Object.fromEntries(new FormData($('styleForm')))));
 $('resetStyle').onclick=()=>{if(!savedStyle||working)return;for(const [k,v] of Object.entries(savedStyle))$('styleForm').elements.namedItem(k).value=v;refreshAllChoices();preview();paint(savedStyle)};
-const choiceGroups=new Map();
-function refreshChoices(select){const group=choiceGroups.get(select);if(!group)return;group.replaceChildren();for(const opt of select.options){const b=button(group,opt.textContent,()=>{select.value=opt.value;refreshChoices(select);select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}))});b.type='button';if(select.name==='theme'){b.dataset.swatch=opt.value}b.disabled=opt.disabled;b.setAttribute('aria-pressed',String(select.value===opt.value))}}
-function refreshAllChoices(){for(const select of choiceGroups.keys())refreshChoices(select)}
-for(const select of document.querySelectorAll('select')){const group=document.createElement('div');group.className='choice-group';group.setAttribute('role','group');group.setAttribute('aria-label',select.getAttribute('aria-label')||select.closest('label')?.firstChild?.textContent?.trim()||select.name);select.after(group);select.hidden=true;choiceGroups.set(select,group);refreshChoices(select)}
-
+import {refreshAllChoices} from './select.js?v=1'
 function clearCode(){$('fresh').hidden=true;$('newcode').value='';$('recipient').textContent=''}
 $('accounts').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='adminSearch'){e.preventDefault();return}if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(!$('direct').hidden)$('createAdmin').click();else if(!$('mail').hidden)$('accounts').requestSubmit()}};
 $('issue').onclick=async()=>{
