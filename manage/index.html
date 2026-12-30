@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>做题本管理</title>
 <link rel="stylesheet" href="desk.css?v=21">
-<body><div id="login" role="status"><span>正在核对管理权限…</span><button hidden id="retry">重试</button></div><div id="workspace" hidden><aside><a class="brand" href="/"><svg class="theme-logo" width="36" height="36" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="225" fill="var(--accent,#3979b9)"/><path d="M294 287h435M294 512h302M294 737h435" stroke="white" stroke-width="138" stroke-linecap="round"/></svg><span>做题本<small>资料管理</small></span></a><nav aria-label="管理导航"><button data-page="books" class="active"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7l2 2h9v13H3z M3 10h18"/></svg>题本管理</button><button data-page="styleForm"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h5m4 0h7M4 17h9m4 0h3M9 4v6h4V4zM13 14v6h4v-6z"/></svg>前端设置</button><button data-page="notes" hidden>反馈审核</button><button data-page="accounts" id="role"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6q0 6-8 9-8-3-8-9V6z M9 12l2 2 4-4"/></svg>账号权限</button></nav><div class="bottom"><a href="/">资料库 ↗</a><a href="/account/">改密码</a><button id="exit">退出登录</button></div></aside>
+<link rel="stylesheet" href="upload.css?v=1"><body><div id="login" role="status"><span>正在核对管理权限…</span><button hidden id="retry">重试</button></div><div id="workspace" hidden><aside><a class="brand" href="/"><svg class="theme-logo" width="36" height="36" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="225" fill="var(--accent,#3979b9)"/><path d="M294 287h435M294 512h302M294 737h435" stroke="white" stroke-width="138" stroke-linecap="round"/></svg><span>做题本<small>资料管理</small></span></a><nav aria-label="管理导航"><button data-page="books" class="active"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7l2 2h9v13H3z M3 10h18"/></svg>题本管理</button><button data-page="styleForm"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h5m4 0h7M4 17h9m4 0h3M9 4v6h4V4zM13 14v6h4v-6z"/></svg>前端设置</button><button data-page="notes" hidden>反馈审核</button><button data-page="accounts" id="role"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6q0 6-8 9-8-3-8-9V6z M9 12l2 2 4-4"/></svg>账号权限</button></nav><div class="bottom"><a href="/">资料库 ↗</a><a href="/account/">改密码</a><button id="exit">退出登录</button></div></aside>
 <main><div id="msg" role="status"></div>
 
 <section id="notes" hidden><header><h1>反馈审核</h1><button id="reloadNotes">刷新</button></header>
@@ -37,9 +37,22 @@
 <label>题本名称<input name="name" required maxlength="140" placeholder="例如 27 张宇强化 36 讲"></label>
 <div class="pair"><label>届别<select name="year"><option value="2026">28 届</option><option value="2025">27 届</option></select></label><label>状态<select name="state"><option value="draft">草稿</option><option value="live">已上架</option><option value="offline">已下架</option></select></label></div>
 <div class="pair"><label>分类<input list="cats" name="category" maxlength="40" placeholder="数学"></label><label>类型<input name="type" list="types" maxlength="40" placeholder="习题"></label></div><datalist id="cats"></datalist><datalist id="types"></datalist>
-<section style="min-width:0;display:grid;gap:9px;padding:12px;border:1px solid #dce5ef;border-radius:12px">
-<div style="display:flex;align-items:center;gap:10px"><img id="thumbView" width="48" height="48" hidden alt="缩略图预览" referrerpolicy="no-referrer" style="border-radius:10px;object-fit:cover"><b>题本缩略图</b><button id="thumbClear" type="button" style="margin-left:auto">恢复默认</button></div>
-<label>选择本地图片<input id="thumbFile" type="file" accept="image/jpeg,image/png,image/webp" style="max-width:100%;padding:6px"></label>
+<section id="uploadBox">
+<div style="display:flex;justify-content:space-between;align-items:center;position:static;padding:0;border:none"><b>题本缩略图</b><button type="button" id="thumbClear">恢复默认</button></div>
+<small>支持 JPG、PNG、WebP，最大 8 MB，居中裁成方形。</small>
+<input hidden type="file" id="thumbFile" accept="image/jpeg,image/png,image/webp">
+<button id="dropImage" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>点击或拖拽图片上传</button>
+<progress hidden id="thumbBusy" aria-label="正在处理图片"></progress>
+<div id="imageRow" hidden>
+<img id="thumbView" width="34" height="34" hidden alt="" referrerpolicy="no-referrer">
+<button id="viewImage" type="button"><span id="imageName"></span><small id="imageSize"></small></button>
+<button id="moreImage" type="button" aria-label="图片操作" aria-expanded="false" aria-controls="imageActions">⋮</button>
+<div id="imageActions" hidden>
+<button type="button" id="openImage">预览</button>
+<button type="button" id="saveImage">下载</button>
+<button type="button" id="renameImage">重命名</button>
+<button type="button" id="removeImage">删除</button>
+</div></div>
 <label>或粘贴图片直链<input type="url" id="thumbUrl" maxlength="2048" placeholder="https://…"></label>
 <small id="thumbHint" role="status"></small></section>
 <section id="tagPanel" style="display:grid;gap:9px;padding:12px;border:1px solid #dce5ef;border-radius:12px;min-width:0">
@@ -57,4 +70,5 @@
 <section class="drawer-links" aria-label="资料链接"><h3>资料链接 <small>最多 12 条</small></h3><input name="url" type="hidden"><div id="links"></div><button id="plus" type="button">＋ 添加网盘或自定义链接</button></section>
 <div class="pair drawer-pin"><label class="pin-toggle"><input type="checkbox" name="pinned"> <span>首页置顶</span></label><label>置顶优先级<input type="number" name="priority" min="0" max="999" required value="0"></label></div>
 <p class="drawer-hint">数字越大越靠前，同级按发布时间倒序。草稿和下架题本仅后台可见。</p></div><footer><div id="error" role="alert"></div><button id="submit" class="primary">保存题本</button></footer></form></dialog>
-<script type="module" src="desk.js?v=27"></script></body></html>
+<dialog id="imageZoom"><img alt="缩略图预览" referrerpolicy="no-referrer"><button type="button" id="closeZoom">关闭预览</button></dialog>
+<script type="module" src="desk.js?v=28"></script></body></html>
