@@ -15,12 +15,22 @@ export function initImports(call,style){
    const data=await call(op,args)
    if(seq!==version)return
    panel.replaceChildren()
-   info.textContent=op==='approve'?'已上架 '+data.inserted+' 份，跳过重复 '+(args.ids.length-data.inserted)+' 份。':op==='read'?'':'操作已完成。'
+   info.textContent=op==='approve'?'已上架 '+data.inserted+' 份，跳过重复 '+(args.ids.length-data.inserted)+' 份。':op==='read'?'':op==='switch'?(data.enabled?'已开启批量导入。':'已关闭批量导入。'):'操作已完成。'
    draw(data)
   }catch(e){
    if(seq!==version)return
-   if(e.message==='403')panel.replaceChildren()
-   info.textContent=e.message==='409'?'待审记录已变更或资料库已达 2000 份，请刷新核对。':'操作未确认，请刷新核对权限和状态。'
+   const action=({read:'读取导入状态',switch:args.enabled?'开启批量导入':'关闭批量导入',issue:'生成密钥',pause:'暂停密钥',resume:'启用密钥',renew:'续期',revoke:'撤销密钥',quota:'保存额度',approve:'审核上架',reject:'拒绝资料'})[op]||'操作'
+   if(['401','403'].includes(e.message))panel.replaceChildren()
+   const reason=({'400':'服务器未接受请求，请刷新后再试。','401':'登录已过期，请重新登录。','403':'需要站长权限，请核对登录账号。','409':'待审记录已变更或资料库已达 2000 份，请刷新核对。','429':'请求过于频繁，请稍后重试。','503':'服务暂不可用，请稍后再试。'})[e.message]
+   info.textContent=action+(reason?'失败（'+e.message+'）。'+reason:'结果未确认，请检查网络后刷新核对。')
+   if(op==='switch'&&!['401','403'].includes(e.message)){
+    try{
+     const latest=await call('read',{})
+     if(seq!==version)return
+     panel.replaceChildren();draw(latest)
+     info.textContent=latest.enabled===args.enabled?action+'已生效，已重新核实。':info.textContent+' 当前接收状态为'+(latest.enabled?'开启。':'关闭。')
+    }catch{if(seq===version){panel.replaceChildren();info.textContent+=' 无法获取最新状态。'}}
+   }
   }finally{if(seq===version){panel.inert=false;refresh.disabled=false}}
  }
  function draw(data){
